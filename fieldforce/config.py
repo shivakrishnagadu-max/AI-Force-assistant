@@ -61,6 +61,13 @@ class Settings:
     speech_key: str = field(default_factory=lambda: _env("AZURE_SPEECH_KEY"))
     speech_region: str = field(default_factory=lambda: _env("AZURE_SPEECH_REGION"))
 
+    # --- GPT-4o Realtime (speech-to-speech) -------------------------------
+    realtime_mode: str = field(default_factory=lambda: _env("REALTIME_MODE", "mock"))  # mock | azure
+    realtime_deployment: str = field(default_factory=lambda: _env("AZURE_OPENAI_REALTIME_DEPLOYMENT", "gpt-4o-realtime-preview"))
+    realtime_api_version: str = field(default_factory=lambda: _env("AZURE_OPENAI_REALTIME_API_VERSION", "2024-10-01-preview"))
+    realtime_voice: str = field(default_factory=lambda: _env("REALTIME_VOICE", "alloy"))
+    realtime_first_audio_budget_ms: float = field(default_factory=lambda: _float("REALTIME_FIRST_AUDIO_BUDGET_MS", 1000))
+
     # --- Quality bar ---------------------------------------------------------
     min_retrieval_score: float = field(default_factory=lambda: _float("MIN_RETRIEVAL_SCORE", 0.12))
     min_grounding: float = field(default_factory=lambda: _float("MIN_GROUNDING", 0.6))

@@ -2,6 +2,7 @@
 
 Release 1  /v1/chat            secure web assistant for technicians (Entra RBAC)
 Release 2  /v1/voice           voice-first assistant; /v1/offline/* packs + sync
+           /v1/realtime        speech-to-speech over WebSocket (GPT-4o Realtime)
 Release 3  /v1/support         customer self-service (multi-agent Tier-1)
 Ops        /v1/metrics, /v1/tickets, /v1/feedback, /health
 
@@ -12,7 +13,7 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -22,6 +23,7 @@ from .auth import ADMIN, CUSTOMER, SUPERVISOR, TECHNICIAN, AuthError, Principal,
 from .config import settings
 from .escalation import Decision
 from .voice.offline import build_pack
+from .voice.realtime import RealtimeSession, authenticate_ws, make_upstream
 from .voice.speech import get_speech, to_speakable
 
 app = FastAPI(title="AI Field Force Assistant", version="1.0.0")
@@ -77,7 +79,8 @@ def index():
 @app.get("/health")
 def health():
     return {"status": "ok", "chunks": len(assistant.chunks), "llm": settings.llm_mode,
-            "search": settings.search_mode, "auth": settings.auth_mode, "agents": settings.agents_mode}
+            "search": settings.search_mode, "auth": settings.auth_mode, "agents": settings.agents_mode,
+            "realtime": settings.realtime_mode}
 
 
 # ---------------- Release 1: secure web assistant -------------------------
@@ -104,6 +107,20 @@ def voice(body: VoiceAsk, p: Principal = Depends(require(TECHNICIAN, SUPERVISOR)
         out["audio_b64"] = base64.b64encode(speech.synthesize(out["speak"])).decode()
         out["audio_content_type"] = speech.content_type
     return out
+
+
+@app.websocket("/v1/realtime")
+async def realtime(ws: WebSocket):
+    """Speech-to-speech with GPT-4o Realtime; RAG runs server-side as a tool."""
+    await ws.accept()
+    p = await authenticate_ws(ws)
+    if p is None:
+        return
+    await RealtimeSession(assistant, p, ws, make_upstream()).run()
+    try:
+        await ws.close()
+    except RuntimeError:
+        pass  # already closed by the client
 
 
 @app.get("/v1/offline/pack")
@@ -139,7 +156,8 @@ def feedback(body: Feedback, p: Principal = Depends(principal)):
 @app.get("/v1/metrics")
 def metrics(p: Principal = Depends(require(SUPERVISOR))):
     snap = assistant.metrics.snapshot({"web": settings.latency_budget_ms, "voice": settings.voice_latency_budget_ms,
-                                       "customer": settings.latency_budget_ms})
+                                       "customer": settings.latency_budget_ms,
+                                       "realtime": settings.realtime_first_audio_budget_ms})
     snap["cache"] = {"hit_rate": round(assistant.cache.hit_rate, 3)}
     snap["open_tickets"] = sum(t.status == "open" for t in assistant.tickets.tickets)
     return snap
