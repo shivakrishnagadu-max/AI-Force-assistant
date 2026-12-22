@@ -1,0 +1,13 @@
+{"id": "vid-filter", "title": "Cleaning the HX air filter", "url": "https://videos.voltara.example/hx-filter", "journey": "maintenance", "product": "hx",
+ "allowed_roles": ["customer", "technician", "supervisor"],
+ "segments": [
+  {"start": "00:00:05", "chapter": "Introduction", "text": "In this video we show how to clean the air filter on the HX inverter."},
+  {"start": "00:00:20", "text": "A blocked filter makes the inverter run hot and can reduce power output."},
+  {"start": "00:00:35", "text": "You only need water and a soft brush."},
+  {"start": "00:00:50", "chapter": "Removing the filter", "text": "Slide the filter cover on the bottom of the inverter to the left."},
+  {"start": "00:01:05", "text": "Pull the air filter straight out of its slot."},
+  {"start": "00:01:20", "text": "Rinse the filter in clean water and brush away the dust gently."},
+  {"start": "00:01:45", "chapter": "Refitting", "text": "Let the filter dry completely before you refit it."},
+  {"start": "00:02:00", "text": "Slide the filter back into the slot and close the cover."},
+  {"start": "00:02:15", "text": "Check the app to confirm the status light is green."}
+ ]}

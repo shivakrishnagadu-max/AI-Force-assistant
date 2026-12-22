@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Field Force Assistant</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#2457d6; --warn:#b42318; --ok:#067647; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --muted:#98a2b3; --line:#2b3240; --accent:#7aa2ff; --warn:#ff8a80; --ok:#6ce9a6; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { font-size:17px; margin:0 auto 0 0; }
+  nav button, .send, select, input, textarea { font:inherit; }
+  nav { display:flex; gap:4px; }
+  nav button { border:1px solid var(--line); background:transparent; color:var(--ink); padding:6px 12px; border-radius:8px; cursor:pointer; }
+  nav button[aria-selected=true] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  select { padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  main { max-width:880px; margin:0 auto; padding:20px; }
+  .hint { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  #log { display:flex; flex-direction:column; gap:12px; min-height:240px; }
+  .msg { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .msg.user { align-self:flex-end; background:var(--accent); color:#fff; border-color:var(--accent); max-width:75%; }
+  .msg.esc { border-color:var(--warn); }
+  .meta { color:var(--muted); font-size:12px; margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .tag { font-size:12px; font-weight:600; }
+  .tag.warn { color:var(--warn); } .tag.ok { color:var(--ok); }
+  .cites { margin:8px 0 0; padding-left:18px; font-size:13px; }
+  form { display:flex; gap:8px; margin-top:16px; }
+  textarea { flex:1; resize:vertical; min-height:44px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  .send { padding:0 18px; border-radius:10px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  .mic { width:56px; font-size:22px; }
+  .mic.on { background:var(--warn); }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:12px; }
+  details summary { cursor:pointer; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Field Force Assistant</h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="web" aria-selected="true">Technician</button>
+    <button role="tab" data-tab="voice" aria-selected="false">Voice</button>
+    <button role="tab" data-tab="customer" aria-selected="false">Customer</button>
+    <button role="tab" data-tab="ops" aria-selected="false">Ops</button>
+  </nav>
+  <label>Signed in as
+    <select id="role">
+      <option value="mock:asha:technician">Asha (technician)</option>
+      <option value="mock:ravi:supervisor">Ravi (supervisor)</option>
+      <option value="mock:cust42:customer">Customer</option>
+    </select>
+  </label>
+</header>
+<main>
+  <p class="hint" id="hint"></p>
+  <div id="log"></div>
+  <form id="form">
+    <button type="button" class="send mic" id="mic" title="Hold a conversation by voice" hidden>🎤</button>
+    <textarea id="q" placeholder="Ask a question…" rows="1"></textarea>
+    <button class="send" type="submit">Ask</button>
+  </form>
+  <div id="ops" hidden>
+    <p><button class="send" id="refresh" style="padding:8px 16px">Refresh</button></p>
+    <h3>Metrics</h3><pre id="metrics"></pre>
+    <h3>Escalation tickets</h3><pre id="tickets"></pre>
+  </div>
+</main>
+<script>
+const HINTS = {
+  web: "Release 1 · secure web assistant. Try: “What does error E42 mean?”, “Lockout procedure before work”, “I can smell burning”.",
+  voice: "Release 2 · voice-first. Tap 🎤 and speak (Chrome/Edge), or type. Answers are short, spoken aloud, and citations stay on screen.",
+  customer: "Release 3 · customer self-service (document, video and web agents). Sign in as Customer. Try: “Show me how to clean the air filter”, “Is there an outage?”, “I want a refund”.",
+  ops: "Supervisor view: latency vs budget, self-resolution, cache hit rate, escalations. Sign in as supervisor."
+};
+const ENDPOINT = { web: "/v1/chat", voice: "/v1/voice", customer: "/v1/support" };
+let tab = "web", sessions = {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const logs = {};
+function setTab(t) {
+  logs[tab] = $("#log").innerHTML;  // each tab keeps its own conversation
+  $("#log").innerHTML = logs[t] || "";
+  tab = t;
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  $("#hint").textContent = HINTS[t];
+  $("#form").hidden = t === "ops"; $("#log").hidden = t === "ops"; $("#ops").hidden = t !== "ops";
+  $("#mic").hidden = t !== "voice";
+  if (t === "customer") $("#role").value = "mock:cust42:customer";
+  else if (t === "ops") $("#role").value = "mock:ravi:supervisor";
+  else if ($("#role").value.endsWith("customer")) $("#role").value = "mock:asha:technician";
+  if (t === "ops") loadOps();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+function add(html, cls) { const d = document.createElement("div"); d.className = "msg " + (cls||""); d.innerHTML = html; $("#log").appendChild(d); d.scrollIntoView({behavior:"smooth", block:"end"}); return d; }
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + $("#role").value }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.0; speechSynthesis.speak(u);
+}
+
+async function ask(q) {
+  add(esc(q), "user");
+  const body = tab === "voice" ? { text: q, session_id: sessions[tab] } : { question: q, session_id: sessions[tab] };
+  try {
+    const r = await api(ENDPOINT[tab], body);
+    sessions[tab] = r.session_id;
+    const e = r.escalation;
+    const cites = (r.citations||[]).map(c => `<li>${esc(c.label)} <span class="tag">${c.media}</span>${c.url && c.url.startsWith("http") ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">open</a>` : ""}</li>`).join("");
+    const lat = r.latency_ms || {};
+    const meta = [
+      e ? `<span class="tag warn">Escalated: ${esc(e.reason)} → ${esc(e.route)} (${esc(r.ticket_id)})</span>` : `<span class="tag ok">Answered${r.resolved_by ? " by " + esc(r.resolved_by) : ""}</span>`,
+      r.cached ? "cache hit" : "",
+      r.quality ? `grounding ${r.quality.grounding} · retrieval ${r.quality.retrieval_top_score}` : "",
+      r.confidence !== undefined && !e ? `confidence ${r.confidence}` : "",
+      `${lat.total} ms`
+    ].filter(Boolean).join(" · ");
+    const trace = r.trace ? `<details><summary>agent trace</summary><pre>${esc(JSON.stringify(r.trace, null, 1))}</pre></details>` : "";
+    add(`${esc(r.answer)}${cites ? `<ol class="cites">${cites}</ol>` : ""}<div class="meta">${meta}</div>${trace}
+      <div class="meta"><a href="#" data-fb="1">👍 helpful</a><a href="#" data-fb="0">👎 not helpful</a></div>`, e ? "esc" : "");
+    if (tab === "voice") speak(r.speak || r.answer);
+  } catch (err) { add("Error: " + esc(err.message), "esc"); }
+}
+
+$("#log").addEventListener("click", async ev => {
+  const fb = ev.target.dataset.fb; if (fb === undefined) return; ev.preventDefault();
+  await api("/v1/feedback", { session_id: sessions[tab] || "n/a", helpful: fb === "1" });
+  ev.target.parentElement.textContent = "Thanks for the feedback";
+});
+
+$("#form").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (q) { $("#q").value = ""; ask(q); } };
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form").requestSubmit(); } });
+
+// Browser speech recognition for the voice tab (server STT via Azure Speech is also supported by /v1/voice)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$("#mic").onclick = () => {
+  if (!SR) { alert("Speech recognition is not available in this browser. Type instead, or use Chrome/Edge."); return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
+  $("#mic").classList.add("on");
+  rec.onresult = ev => ask(ev.results[0][0].transcript);
+  rec.onend = () => { rec = null; $("#mic").classList.remove("on"); };
+  rec.start();
+};
+
+async function loadOps() {
+  try { $("#metrics").textContent = JSON.stringify(await api("/v1/metrics"), null, 2);
+        $("#tickets").textContent = JSON.stringify(await api("/v1/tickets"), null, 2); }
+  catch (err) { $("#metrics").textContent = err.message; $("#tickets").textContent = ""; }
+}
+$("#refresh").onclick = loadOps;
+setTab("web");
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+{"id": "web-bulletin", "title": "Service Bulletin SB-2026-07", "url": "https://partners.voltara.example/bulletins/sb-2026-07", "journey": "triage", "product": "hx",
+ "allowed_roles": ["technician", "supervisor"],
+ "body": "# Fan connector J7 on early HX-10 units\nHX-10 units with serial numbers below HX10-24-05000 may have a loose fan connector J7 causing E55 fan failure alarms. Reseat the connector and apply the retaining clip kit HX-CLP-01. Log the work against bulletin SB-2026-07 for warranty credit."}

@@ -1,0 +1,150 @@
+"""HTTP API for the three releases.
+
+Release 1  /v1/chat            secure web assistant for technicians (Entra RBAC)
+Release 2  /v1/voice           voice-first assistant; /v1/offline/* packs + sync
+Release 3  /v1/support         customer self-service (multi-agent Tier-1)
+Ops        /v1/metrics, /v1/tickets, /v1/feedback, /health
+
+Run:  uvicorn fieldforce.api:app --reload
+"""
+from __future__ import annotations
+
+import base64
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from .agents.orchestrator import SupportOrchestrator
+from .assistant import FieldAssistant
+from .auth import ADMIN, CUSTOMER, SUPERVISOR, TECHNICIAN, AuthError, Principal, authenticate
+from .config import settings
+from .escalation import Decision
+from .voice.offline import build_pack
+from .voice.speech import get_speech, to_speakable
+
+app = FastAPI(title="AI Field Force Assistant", version="1.0.0")
+assistant = FieldAssistant()
+support = SupportOrchestrator(assistant)
+speech = get_speech()
+WEB = Path(__file__).resolve().parent.parent / "web"
+
+
+def principal(authorization: str | None = Header(default=None)) -> Principal:
+    try:
+        return authenticate(authorization)
+    except AuthError as e:
+        raise HTTPException(401, str(e), headers={"WWW-Authenticate": "Bearer"})
+
+
+def require(*roles: str):
+    def dep(p: Principal = Depends(principal)) -> Principal:
+        if not p.has_any(*roles, ADMIN):
+            raise HTTPException(403, f"requires one of roles: {', '.join(roles)}")
+        return p
+
+    return dep
+
+
+class Ask(BaseModel):
+    question: str = Field(min_length=2, max_length=2000)
+    session_id: str | None = None
+
+
+class VoiceAsk(BaseModel):
+    text: str | None = None  # already-transcribed (device STT) ...
+    audio_b64: str | None = None  # ... or 16 kHz WAV for server STT
+    session_id: str | None = None
+    want_audio: bool = False
+
+
+class Feedback(BaseModel):
+    session_id: str
+    helpful: bool
+    comment: str = ""
+
+
+class Outbox(BaseModel):
+    items: list[dict]
+
+
+@app.get("/")
+def index():
+    return FileResponse(WEB / "index.html")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "chunks": len(assistant.chunks), "llm": settings.llm_mode,
+            "search": settings.search_mode, "auth": settings.auth_mode, "agents": settings.agents_mode}
+
+
+# ---------------- Release 1: secure web assistant -------------------------
+@app.post("/v1/chat")
+def chat(body: Ask, p: Principal = Depends(require(TECHNICIAN, SUPERVISOR))):
+    return assistant.ask(p, body.question, "web", body.session_id)
+
+
+# ---------------- Release 2: voice-first + offline ---------------------------
+@app.post("/v1/voice")
+def voice(body: VoiceAsk, p: Principal = Depends(require(TECHNICIAN, SUPERVISOR))):
+    if body.text:
+        transcript = body.text
+    elif body.audio_b64:
+        transcript = speech.transcribe(base64.b64decode(body.audio_b64))
+    else:
+        raise HTTPException(422, "send text or audio_b64")
+    if not transcript.strip():
+        return {"transcript": "", "speak": "Sorry, I didn't catch that. Please say it again."}
+    out = assistant.ask(p, transcript, "voice", body.session_id)
+    out["transcript"] = transcript
+    out["speak"] = to_speakable(out["answer"])
+    if body.want_audio:
+        out["audio_b64"] = base64.b64encode(speech.synthesize(out["speak"])).decode()
+        out["audio_content_type"] = speech.content_type
+    return out
+
+
+@app.get("/v1/offline/pack")
+def offline_pack(products: str = "", p: Principal = Depends(require(TECHNICIAN, SUPERVISOR))):
+    prods = {x.strip() for x in products.split(",") if x.strip()} or None
+    faq = ["What does error E42 mean?", "What is the torque for the DC terminal bolts?"]
+    return build_pack(assistant.chunks, p, prods, faq)
+
+
+@app.post("/v1/offline/sync")
+def offline_sync(body: Outbox, p: Principal = Depends(require(TECHNICIAN, SUPERVISOR))):
+    ids = []
+    for item in body.items[:100]:
+        d = Decision(True, item.get("reason", "offline_queued"), item.get("route", "tier2"),
+                     item.get("priority", "normal"), "")
+        ids.append(assistant.tickets.open(p.user_id, "internal", d, item.get("question", ""), []).id)
+    return {"synced": len(ids), "ticket_ids": ids}
+
+
+# ---------------- Release 3: customer self-service -------------------------
+@app.post("/v1/support")
+def customer_support(body: Ask, p: Principal = Depends(require(CUSTOMER))):
+    return support.handle(p, body.question, body.session_id)
+
+
+# ---------------- Ops ---------------------------------------------------------
+@app.post("/v1/feedback")
+def feedback(body: Feedback, p: Principal = Depends(principal)):
+    assistant.metrics.record_feedback(body.helpful)
+    return {"ok": True}
+
+
+@app.get("/v1/metrics")
+def metrics(p: Principal = Depends(require(SUPERVISOR))):
+    snap = assistant.metrics.snapshot({"web": settings.latency_budget_ms, "voice": settings.voice_latency_budget_ms,
+                                       "customer": settings.latency_budget_ms})
+    snap["cache"] = {"hit_rate": round(assistant.cache.hit_rate, 3)}
+    snap["open_tickets"] = sum(t.status == "open" for t in assistant.tickets.tickets)
+    return snap
+
+
+@app.get("/v1/tickets")
+def tickets(p: Principal = Depends(require(SUPERVISOR))):
+    return assistant.tickets.as_dicts()

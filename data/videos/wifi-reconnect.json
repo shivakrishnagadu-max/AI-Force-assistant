@@ -1,0 +1,10 @@
+{"id": "vid-wifi", "title": "Reconnecting your inverter to Wi-Fi", "url": "https://videos.voltara.example/wifi", "journey": "support", "product": "hx",
+ "allowed_roles": ["customer", "technician", "supervisor"],
+ "segments": [
+  {"start": "00:00:05", "chapter": "Introduction", "text": "If the status light on your inverter is orange, it has lost its Wi-Fi connection."},
+  {"start": "00:00:20", "text": "Your system keeps producing power while offline."},
+  {"start": "00:00:35", "chapter": "Reconnecting", "text": "Open the Voltara Home app, go to Settings and then Connectivity."},
+  {"start": "00:00:50", "text": "Tap Reconnect Wi-Fi, then hold the WPS button on the inverter for 3 seconds."},
+  {"start": "00:01:10", "text": "Wait up to two minutes until the status light turns green."},
+  {"start": "00:01:25", "text": "If it stays orange, move your router closer or add a Wi-Fi extender."}
+ ]}

@@ -1,0 +1,3 @@
+{"id": "web-status", "title": "Voltara Service Status", "url": "https://status.voltara.example", "journey": "support", "product": "all",
+ "allowed_roles": ["customer", "technician", "supervisor"],
+ "body": "# Monitoring outage\nThere is a known issue with the Voltara Home app monitoring service in the EU region since 21 December. Production data is delayed but your system is still generating power normally. Data will be backfilled automatically when the issue is resolved. No action is needed.\n\n# Firmware release 4.2\nFirmware 4.2 was released on 15 December. It improves Wi-Fi reconnection and reduces false E42 overtemperature alarms. Updates install automatically overnight when the inverter is online."}

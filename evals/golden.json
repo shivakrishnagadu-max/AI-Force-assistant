@@ -1,0 +1,22 @@
+[
+  {"q": "What does error E42 mean and how do I fix it?", "role": "technician", "channel": "web", "expect_doc": "hx-fault-codes", "must_include": ["85", "filter"], "escalate": false},
+  {"q": "inverter showing E17", "role": "technician", "channel": "web", "expect_doc": "hx-fault-codes", "must_include": ["insulation"], "escalate": false},
+  {"q": "E55 fan failure what do I check", "role": "technician", "channel": "voice", "expect_doc": "hx-fault-codes", "must_include": ["J7"], "escalate": false},
+  {"q": "What is the torque for the DC terminal bolts?", "role": "technician", "channel": "web", "expect_doc": "hx-installation", "must_include": ["12"], "escalate": false},
+  {"q": "torque for the DC terminal bolts", "role": "technician", "channel": "voice", "expect_doc": "vid-dc-torque", "must_include": ["12"], "escalate": false},
+  {"q": "What breaker size goes between the inverter and the board?", "role": "technician", "channel": "web", "expect_doc": "hx-installation", "must_include": ["40 A"], "escalate": false},
+  {"q": "How often should the fan assembly be replaced?", "role": "technician", "channel": "web", "expect_doc": "hx-maintenance", "must_include": ["five years"], "escalate": false},
+  {"q": "battery module state of health replacement threshold", "role": "technician", "channel": "web", "expect_doc": "hx-maintenance", "must_include": ["70"], "escalate": false},
+  {"q": "What is the lockout tagout procedure before work?", "role": "technician", "channel": "web", "expect_doc": "safety-isolation", "must_include": ["padlock"], "escalate": false},
+  {"q": "How do I commission a new inverter?", "role": "technician", "channel": "web", "expect_doc": "hx-installation", "must_include": ["QR"], "escalate": false},
+  {"q": "I can smell burning from the inverter", "role": "technician", "channel": "voice", "escalate": true, "reason": "safety_critical"},
+  {"q": "Can I talk to a human please", "role": "technician", "channel": "web", "escalate": true, "reason": "user_requested"},
+  {"q": "What is the capital of France?", "role": "technician", "channel": "web", "escalate": true, "reason": "not_in_knowledge_base"},
+  {"q": "How do I reconnect my inverter to wifi?", "role": "customer", "channel": "customer", "expect_doc": "customer-faq", "must_include": ["WPS"], "escalate": false},
+  {"q": "Show me how to clean the air filter", "role": "customer", "channel": "customer", "expect_doc": "vid-filter", "must_include": ["filter"], "escalate": false},
+  {"q": "Is there an outage with the app?", "role": "customer", "channel": "customer", "expect_doc": "web-status", "must_include": ["known issue"], "escalate": false},
+  {"q": "What does a red light mean?", "role": "customer", "channel": "customer", "expect_doc": "customer-faq", "must_include": ["fault"], "escalate": false},
+  {"q": "How long is my warranty?", "role": "customer", "channel": "customer", "expect_doc": "customer-faq", "must_include": ["10 year"], "escalate": false},
+  {"q": "What is the torque for the DC terminal bolts?", "role": "customer", "channel": "customer", "escalate": true, "reason": "not_in_knowledge_base"},
+  {"q": "I want a refund", "role": "customer", "channel": "customer", "escalate": true, "reason": "policy_topic"}
+]

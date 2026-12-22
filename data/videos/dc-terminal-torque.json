@@ -1,0 +1,10 @@
+{"id": "vid-dc-torque", "title": "HX DC terminal termination and torque", "url": "https://videos.voltara.example/hx-dc", "journey": "installation", "product": "hx",
+ "allowed_roles": ["technician", "supervisor"],
+ "segments": [
+  {"start": "00:00:10", "chapter": "Isolation", "text": "Open the DC isolator and prove dead before you start."},
+  {"start": "00:00:30", "text": "Strip the DC cable to 15 millimetres."},
+  {"start": "00:00:45", "text": "Insert the cable fully into the terminal."},
+  {"start": "00:01:00", "chapter": "Torque", "text": "Set the torque wrench to 12 newton metres and tighten each DC terminal bolt."},
+  {"start": "00:01:20", "text": "Mark each bolt with a torque stripe after tightening."},
+  {"start": "00:01:40", "text": "Check the polarity with a multimeter before closing the isolator."}
+ ]}
