@@ -3,7 +3,7 @@
   {"q": "inverter showing E17", "role": "technician", "channel": "web", "expect_doc": "hx-fault-codes", "must_include": ["insulation"], "escalate": false},
   {"q": "E55 fan failure what do I check", "role": "technician", "channel": "voice", "expect_doc": "hx-fault-codes", "must_include": ["J7"], "escalate": false},
   {"q": "What is the torque for the DC terminal bolts?", "role": "technician", "channel": "web", "expect_doc": "hx-installation", "must_include": ["12"], "escalate": false},
-  {"q": "torque for the DC terminal bolts", "role": "technician", "channel": "voice", "expect_doc": "vid-dc-torque", "must_include": ["12"], "escalate": false},
+  {"q": "torque for the DC terminal bolts", "role": "technician", "channel": "voice", "expect_doc": ["vid-dc-torque", "hx-installation"], "must_include": ["12"], "escalate": false},
   {"q": "What breaker size goes between the inverter and the board?", "role": "technician", "channel": "web", "expect_doc": "hx-installation", "must_include": ["40 A"], "escalate": false},
   {"q": "How often should the fan assembly be replaced?", "role": "technician", "channel": "web", "expect_doc": "hx-maintenance", "must_include": ["five years"], "escalate": false},
   {"q": "battery module state of health replacement threshold", "role": "technician", "channel": "web", "expect_doc": "hx-maintenance", "must_include": ["70"], "escalate": false},

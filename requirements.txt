@@ -6,6 +6,7 @@ pyjwt[crypto]>=2.8
 python-dotenv>=1.0
 websockets>=13   # realtime voice relay (server WebSocket + Azure upstream)
 pytest>=8.0
+pypdf>=4         # PDF text extraction for scripts/fetch_sources.py
 # Optional, for AGENTS_MODE=autogen:
 # autogen-agentchat>=0.4
 # autogen-ext[openai]>=0.4

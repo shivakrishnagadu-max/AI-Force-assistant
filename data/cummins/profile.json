@@ -1,0 +1,11 @@
+{
+  "name": "cummins",
+  "app_title": "Cummins Engines Field Assistant (prototype)",
+  "disclaimer": "Prototype built on public Cummins documents (cummins.com, mart.cummins.com). Not an official Cummins product. Always confirm against the Owner's / Operation and Maintenance Manual for the engine serial number.",
+  "examples": {
+    "web": ["What is the oil drain interval for the B6.7 in severe duty?", "What does the flashing red stop engine lamp mean?", "When should the DEF filter be replaced on the X15?", "There is a fuel leak near the injector line"],
+    "voice": ["What does the HEST lamp mean?", "Fuel filter interval for the L9"],
+    "customer": ["What does the check engine lamp mean?", "What happens if the DEF tank is empty?", "How long is the warranty on my L9 engine?", "I want a refund"]
+  },
+  "offline_faq": ["What does the flashing red stop engine lamp mean?", "What does the HEST lamp mean?"]
+}

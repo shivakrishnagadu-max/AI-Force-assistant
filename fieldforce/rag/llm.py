@@ -41,8 +41,10 @@ class MockLLM:
         picked: list[tuple[int, str]] = []
         heading = best.chunk.section.strip().rstrip(".").lower()
         sents = [s for s in sentences(best.chunk.text) if s.rstrip(".").lower() != heading]
-        # start at the first sentence that is about the question, keep source order
-        start = next((i for i, s in enumerate(sents) if q & set(tokens(s))), 0)
+        # start at the sentence that best matches the question (first one on ties), keep source order;
+        # PDF pages hold many unrelated rows, so "first sentence with any overlap" is not enough
+        overlaps = [len(q & set(tokens(s))) for s in sents]
+        start = overlaps.index(max(overlaps)) if overlaps and max(overlaps) else 0
         for s in sents[start : start + limit]:
             picked.append((1, s))
         # add one strongly-matching sentence from the runner-up source, if any
@@ -55,7 +57,9 @@ class MockLLM:
         # safety lines are always surfaced, even if the limit is reached
         for h_i, h in enumerate(hits[:2], 1):
             for s in sentences(h.chunk.text):
-                if s.upper().startswith(("WARNING", "DANGER", "CAUTION")) and all(s != p for _, p in picked):
+                lone_marker = s.rstrip(".:! ").upper() in {"WARNING", "DANGER", "CAUTION"}
+                if not lone_marker and s.upper().startswith(("WARNING", "DANGER", "CAUTION")) \
+                        and all(s != p for _, p in picked):
                     picked.insert(0, (h_i, s))
                     break
         return " ".join(f"{s} [{i}]" for i, s in picked)

@@ -5,3 +5,7 @@ __pycache__/
 venv/
 .env
 .claude/
+
+# downloaded third-party documents and their index (never committed)
+data/*/cache/
+data/*/kb/

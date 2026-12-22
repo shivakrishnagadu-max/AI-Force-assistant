@@ -7,12 +7,13 @@ security filter on ``allowed_roles``.
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass
 
 from ..auth import Principal
 from ..config import settings
-from .embeddings import cosine, get_embedder
+from .embeddings import _stem, cosine, get_embedder
 from .store import Chunk
 from .text import tokens
 
@@ -35,7 +36,7 @@ class LocalHybridIndex:
         self.embedder = embedder or get_embedder()
         self.alpha = alpha  # weight of the semantic score
         self.chunks = chunks
-        self._tf = [Counter(tokens(c.text + " " + c.title)) for c in chunks]
+        self._tf = [Counter(_stem(t) for t in tokens(c.text + " " + c.title)) for c in chunks]
         self._len = [sum(tf.values()) for tf in self._tf]
         self._avg = (sum(self._len) / len(self._len)) if chunks else 1.0
         df: Counter[str] = Counter()
@@ -43,6 +44,9 @@ class LocalHybridIndex:
             df.update(tf.keys())
         n = len(chunks)
         self._idf = {t: math.log(1 + (n - d + 0.5) / (d + 0.5)) for t, d in df.items()}
+        # product lines named in the KB (e.g. "x15", "l9", "b6.7"); used to favour the model the user names
+        self.products = sorted({c.product.lower() for c in chunks if c.product and c.product != "all"},
+                               key=len, reverse=True)
         missing = [c for c in chunks if not c.vector]
         if missing:
             for c, v in zip(missing, self.embedder.embed([c.title + ". " + c.text for c in missing])):
@@ -66,8 +70,10 @@ class LocalHybridIndex:
         query_vector: list[float] | None = None,
     ) -> list[Hit]:
         top_k = top_k or settings.top_k
-        q = tokens(query)
+        q = [_stem(t) for t in tokens(query)]
         qv = query_vector or self.embedder.embed([query])[0]
+        ql = query.lower()
+        named = {p for p in self.products if re.search(rf"(?<![a-z0-9]){re.escape(p)}(?![a-z0-9])", ql)}
         hits: list[Hit] = []
         for i, c in enumerate(self.chunks):
             if not principal.can_read(c.allowed_roles):
@@ -79,7 +85,10 @@ class LocalHybridIndex:
             lex = self._bm25(q, i)
             lex_n = lex / (lex + 6.0)  # saturating 0..1
             sem = max(cosine(qv, c.vector), 0.0)
-            hits.append(Hit(c, self.alpha * sem + (1 - self.alpha) * lex_n, lex_n, sem))
+            score = self.alpha * sem + (1 - self.alpha) * lex_n
+            if named and c.product.lower() != "all":
+                score *= 1.2 if c.product.lower() in named else 0.75  # "the L9" -> prefer L9 documents
+            hits.append(Hit(c, min(score, 1.0), lex_n, sem))
         hits.sort(key=lambda h: h.score, reverse=True)
         return hits[:top_k]
 

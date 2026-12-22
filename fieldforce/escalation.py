@@ -15,6 +15,11 @@ SAFETY_PATTERNS = [
     r"\bgas (leak|smell)\b", r"\bsmell(s|ing)? (of )?(gas|burning)\b", r"\bburning smell\b", r"\bsmoke\b",
     r"\bfire\b", r"\bsparks?\b", r"\barc(ing| flash)\b", r"\b(electric )?shock(ed)?\b", r"\binjur(y|ed)\b",
     r"\bbleeding\b", r"\bunconscious\b", r"\bexposed (live )?(wire|conductor)s?\b",
+    # diesel engines
+    r"\bfuel (leak|leaking|spray\w*)\b", r"\bleaking fuel\b", r"\bcarbon monoxide\b", r"\bco poisoning\b",
+    r"\b(exhaust )?fumes in the (cab|cabin)\b", r"\b(hot|boiling|pressuri[sz]ed) coolant\b",
+    r"\bcoolant (spray\w*|burn\w*)\b", r"\b(engine )?runaway\b",
+    r"\bbatter(y|ies) (is |are )?(explo\w+|swell\w*|swollen|leaking acid)\b", r"\bswollen batter(y|ies)\b",
 ]
 HUMAN_PATTERNS = [
     r"\b(talk|speak|chat) (to|with) (a |an )?(human|person|agent|someone|engineer|technician)\b",

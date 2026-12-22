@@ -1,6 +1,7 @@
 """Quality-bar evaluation against a golden set.
 
-    python -m evals.run_eval            # prints a report, exit 1 if the bar is missed
+    python -m evals.run_eval                                   # Voltara demo set
+    KB_PROFILE=cummins python -m evals.run_eval evals/golden_cummins.json
 
 Measures, per the assistant's quality bar:
   retrieval hit rate   expected source is among the cited sources
@@ -42,8 +43,12 @@ def run(golden_path: Path = Path(__file__).with_name("golden.json")) -> dict:
         row = {"q": c["q"], "channel": c["channel"], "escalated": escalated, "reason": reason,
                "esc_ok": escalated == c["escalate"] and (not c["escalate"] or reason == c.get("reason"))}
         if not c["escalate"]:
-            row["hit"] = c["expect_doc"] in {x["doc_id"] for x in r["citations"]}
-            row["accurate"] = not escalated and all(m.lower() in r["answer"].lower() for m in c["must_include"])
+            expected = c["expect_doc"] if isinstance(c["expect_doc"], list) else [c["expect_doc"]]
+            row["hit"] = bool(set(expected) & {x["doc_id"] for x in r["citations"]})
+            text = r["answer"].lower()
+            # each required fact is a string, or a list of acceptable phrasings
+            row["accurate"] = not escalated and all(
+                any(alt.lower() in text for alt in (m if isinstance(m, list) else [m])) for m in c["must_include"])
             row["grounding"] = (r.get("quality") or {}).get("grounding", 1.0 if not escalated else 0.0)
         rows.append(row)
 
@@ -64,6 +69,6 @@ def run(golden_path: Path = Path(__file__).with_name("golden.json")) -> dict:
 
 
 if __name__ == "__main__":
-    rep = run()
+    rep = run(Path(sys.argv[1])) if len(sys.argv) > 1 else run()
     print(json.dumps(rep, indent=2))
     sys.exit(0 if rep["passed"] else 1)

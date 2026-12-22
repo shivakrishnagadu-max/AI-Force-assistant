@@ -63,7 +63,9 @@ def load_manuals(folder: Path) -> list[Chunk]:
     for path in sorted(folder.glob("*.md")):
         meta, body = _front_matter(path.read_text(encoding="utf-8"))
         doc_id = path.stem
-        for i, (section, text) in enumerate(chunk_markdown(body)):
+        # documents fetched from PDFs (they carry a sha256) are dense tables: use smaller chunks
+        sizes = {"max_words": 70, "overlap": 20} if meta.get("sha256") else {}
+        for i, (section, text) in enumerate(chunk_markdown(body, **sizes)):
             chunks.append(
                 Chunk(
                     id=f"{doc_id}#{i}",

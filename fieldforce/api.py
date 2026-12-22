@@ -20,13 +20,14 @@ from pydantic import BaseModel, Field
 from .agents.orchestrator import SupportOrchestrator
 from .assistant import FieldAssistant
 from .auth import ADMIN, CUSTOMER, SUPERVISOR, TECHNICIAN, AuthError, Principal, authenticate
-from .config import settings
+from .config import load_profile, settings
 from .escalation import Decision
 from .voice.offline import build_pack
 from .voice.realtime import RealtimeSession, authenticate_ws, make_upstream
 from .voice.speech import get_speech, to_speakable
 
-app = FastAPI(title="AI Field Force Assistant", version="1.0.0")
+PROFILE = load_profile()
+app = FastAPI(title=PROFILE.get("app_title", "AI Field Force Assistant"), version="1.1.0")
 assistant = FieldAssistant()
 support = SupportOrchestrator(assistant)
 speech = get_speech()
@@ -76,9 +77,15 @@ def index():
     return FileResponse(WEB / "index.html")
 
 
+@app.get("/v1/profile")
+def profile():
+    """Public: title, disclaimer and example questions for the active knowledge base."""
+    return {k: PROFILE.get(k) for k in ("name", "app_title", "disclaimer", "examples")}
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "chunks": len(assistant.chunks), "llm": settings.llm_mode,
+    return {"status": "ok", "profile": PROFILE.get("name"), "chunks": len(assistant.chunks), "llm": settings.llm_mode,
             "search": settings.search_mode, "auth": settings.auth_mode, "agents": settings.agents_mode,
             "realtime": settings.realtime_mode}
 
@@ -126,8 +133,7 @@ async def realtime(ws: WebSocket):
 @app.get("/v1/offline/pack")
 def offline_pack(products: str = "", p: Principal = Depends(require(TECHNICIAN, SUPERVISOR))):
     prods = {x.strip() for x in products.split(",") if x.strip()} or None
-    faq = ["What does error E42 mean?", "What is the torque for the DC terminal bolts?"]
-    return build_pack(assistant.chunks, p, prods, faq)
+    return build_pack(assistant.chunks, p, prods, PROFILE.get("offline_faq") or None)
 
 
 @app.post("/v1/offline/sync")

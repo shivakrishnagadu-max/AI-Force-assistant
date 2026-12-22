@@ -1,0 +1,11 @@
+{
+  "name": "voltara",
+  "app_title": "AI Field Force Assistant",
+  "disclaimer": "Demo knowledge base for a fictional \"Voltara HX\" inverter.",
+  "examples": {
+    "web": ["What does error E42 mean?", "Lockout procedure before work", "I can smell burning"],
+    "voice": ["torque for the DC terminal bolts", "What does error E17 mean?"],
+    "customer": ["Show me how to clean the air filter", "Is there an outage?", "I want a refund"]
+  },
+  "offline_faq": ["What does error E42 mean?", "What is the torque for the DC terminal bolts?"]
+}

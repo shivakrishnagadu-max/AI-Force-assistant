@@ -67,6 +67,7 @@
   </label>
 </header>
 <main>
+  <p class="hint" id="disclaimer"></p>
   <p class="hint" id="hint"></p>
   <div id="log"></div>
   <form id="form">
@@ -96,12 +97,21 @@
 </main>
 <script>
 const HINTS = {
-  web: "Release 1 · secure web assistant. Try: “What does error E42 mean?”, “Lockout procedure before work”, “I can smell burning”.",
-  rt: "Release 2+ · realtime speech-to-speech (GPT-4o Realtime). Start the conversation and just talk; interrupt it any time. Retrieval runs on the server as a tool, so answers stay grounded and role-filtered. In mock mode your speech is transcribed by the browser and the reply is read aloud.",
+  web: "Release 1 · secure web assistant.",
   voice: "Release 2 · voice-first. Tap 🎤 and speak (Chrome/Edge), or type. Answers are short, spoken aloud, and citations stay on screen.",
-  customer: "Release 3 · customer self-service (document, video and web agents). Sign in as Customer. Try: “Show me how to clean the air filter”, “Is there an outage?”, “I want a refund”.",
+  rt: "Release 2+ · realtime speech-to-speech (GPT-4o Realtime). Start the conversation and just talk; interrupt it any time. Retrieval runs on the server as a tool, so answers stay grounded and role-filtered. In mock mode your speech is transcribed by the browser and the reply is read aloud.",
+  customer: "Release 3 · customer self-service (document, video and web agents). Sign in as Customer.",
   ops: "Supervisor view: latency vs budget, self-resolution, cache hit rate, escalations. Sign in as supervisor."
 };
+let PROFILE = { examples: {} };
+function hintFor(t) {
+  const ex = (PROFILE.examples || {})[t === "rt" ? "voice" : t] || [];
+  return HINTS[t] + (ex.length ? " Try: " + ex.map(q => "“" + q + "”").join(", ") + "." : "");
+}
+fetch("/v1/profile").then(r => r.json()).then(p => {
+  PROFILE = p; document.title = p.app_title; $("header h1").textContent = p.app_title;
+  $("#disclaimer").textContent = p.disclaimer || ""; $("#hint").textContent = hintFor(tab);
+}).catch(() => {});
 const ENDPOINT = { web: "/v1/chat", voice: "/v1/voice", customer: "/v1/support" };
 let tab = "web", sessions = {};
 const $ = s => document.querySelector(s);
@@ -113,7 +123,7 @@ function setTab(t) {
   $("#log").innerHTML = logs[t] || "";
   tab = t;
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
-  $("#hint").textContent = HINTS[t];
+  $("#hint").textContent = hintFor(t);
   $("#form").hidden = t === "ops" || t === "rt"; $("#log").hidden = t === "ops" || t === "rt"; $("#ops").hidden = t !== "ops";
   $("#rt").hidden = t !== "rt";
   $("#mic").hidden = t !== "voice";

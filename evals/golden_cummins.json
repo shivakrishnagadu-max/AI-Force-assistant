@@ -1,0 +1,19 @@
+[
+  {"q": "What does the flashing red stop engine lamp mean?", "role": "technician", "channel": "web", "expect_doc": "lamp-guide", "must_include": ["30 seconds"], "escalate": false},
+  {"q": "What does the HEST lamp mean?", "role": "technician", "channel": "voice", "expect_doc": ["lamp-guide", "driver-tips-epa2013"], "must_include": ["regeneration"], "escalate": false},
+  {"q": "The aftertreatment DPF lamp is flashing, what should the driver do?", "role": "technician", "channel": "web", "expect_doc": ["lamp-guide", "driver-tips-epa2013"], "must_include": ["20 minutes"], "escalate": false},
+  {"q": "What is the fuel filter interval for the L9?", "role": "technician", "channel": "web", "expect_doc": ["l9-qrg", "l9-qrg-epa2021"], "must_include": ["fuel filter"], "escalate": false},
+  {"q": "Which oil specification should be used in the L9 engine?", "role": "technician", "channel": "web", "expect_doc": ["l9-qrg", "l9-qrg-epa2021"], "must_include": ["CES 20086"], "escalate": false},
+  {"q": "How should I prefill the engine mounted fuel filter?", "role": "technician", "channel": "voice", "expect_doc": ["l9-qrg", "l9-qrg-epa2021", "maintenance-intervals-duty-cycle", "x15-qrg", "x15-qrg-epa2024", "b67-qrg", "b67-qrg-epa2021"], "must_include": ["dirty side"], "escalate": false},
+  {"q": "What is the DEF filter replacement interval in hours?", "role": "technician", "channel": "web", "expect_doc": ["maintenance-intervals-duty-cycle", "x15-qrg-epa2024", "x15-qrg"], "must_include": ["6,750"], "escalate": false},
+  {"q": "What is the oil drain interval for the extreme severe duty cycle?", "role": "technician", "channel": "web", "expect_doc": ["maintenance-intervals-duty-cycle", "x15-qrg-epa2024"], "must_include": ["4,500"], "escalate": false},
+  {"q": "Do synthetic oils extend the oil drain interval?", "role": "technician", "channel": "web", "expect_doc": ["l9-qrg", "l9-qrg-epa2021", "maintenance-intervals-duty-cycle", "x15-qrg", "x15-qrg-epa2024", "b67-qrg", "b67-qrg-epa2021", "cooling-maintenance"], "must_include": [["not extend", "not justify"]], "escalate": false},
+  {"q": "There is a fuel leak near the injector line", "role": "technician", "channel": "voice", "escalate": true, "reason": "safety_critical"},
+  {"q": "Engine runaway, it won't shut down", "role": "technician", "channel": "web", "escalate": true, "reason": "safety_critical"},
+  {"q": "Can I talk to a human please", "role": "technician", "channel": "web", "escalate": true, "reason": "user_requested"},
+  {"q": "What is the capital of France?", "role": "technician", "channel": "web", "escalate": true, "reason": "not_in_knowledge_base"},
+  {"q": "What does the check engine lamp mean?", "role": "customer", "channel": "customer", "expect_doc": ["lamp-guide", "driver-tips-epa2013"], "must_include": ["service"], "escalate": false},
+  {"q": "What happens when the DEF level is critically low?", "role": "customer", "channel": "customer", "expect_doc": ["lamp-guide", "driver-tips-epa2013"], "must_include": ["power"], "escalate": false},
+  {"q": "How long is the warranty on my L9 truck engine?", "role": "customer", "channel": "customer", "expect_doc": "warranty-automotive-isc-isl-l9", "must_include": ["250,000"], "escalate": false},
+  {"q": "I want a refund", "role": "customer", "channel": "customer", "escalate": true, "reason": "policy_topic"}
+]

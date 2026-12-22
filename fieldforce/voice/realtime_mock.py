@@ -133,7 +133,8 @@ class MockRealtimeUpstream:
         heading = (src.get("section") or "").strip().rstrip(".").lower()
         sents = [s for s in sentences(src["text"]) if s.rstrip(".").lower() != heading]
         warnings = [s for s in sents if s.upper().startswith(("WARNING", "DANGER", "CAUTION"))]
-        start = next((i for i, s in enumerate(sents) if q & set(tokens(s))), 0)
+        overlaps = [len(q & set(tokens(s))) for s in sents]
+        start = overlaps.index(max(overlaps)) if overlaps and max(overlaps) else 0
         body = [s for s in sents[start:] if s not in warnings][: 3 - min(len(warnings), 1)]
         return " ".join(warnings[:1] + body)
 

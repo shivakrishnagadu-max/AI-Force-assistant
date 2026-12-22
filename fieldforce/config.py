@@ -80,7 +80,22 @@ class Settings:
     cache_ttl_s: float = field(default_factory=lambda: _float("CACHE_TTL_S", 3600))
     cache_size: int = field(default_factory=lambda: int(_float("CACHE_SIZE", 512)))
 
-    data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", str(ROOT / "data"))))
+    # Knowledge-base profile: "voltara" (bundled demo, data/) or e.g. "cummins"
+    # (data/cummins, filled by `python -m scripts.fetch_sources`). DATA_DIR overrides.
+    kb_profile: str = field(default_factory=lambda: _env("KB_PROFILE", "voltara"))
+    data_dir: Path = field(default_factory=lambda: Path(
+        _env("DATA_DIR") or str(ROOT / "data" if _env("KB_PROFILE", "voltara") == "voltara"
+                                else ROOT / "data" / _env("KB_PROFILE"))))
 
 
 settings = Settings()
+
+
+def load_profile(data_dir: Path | None = None) -> dict:
+    """UI title, disclaimer, example questions and offline FAQ for the active KB."""
+    import json
+
+    path = (data_dir or settings.data_dir) / "profile.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"name": "custom", "app_title": "AI Field Force Assistant", "disclaimer": "", "examples": {}, "offline_faq": []}

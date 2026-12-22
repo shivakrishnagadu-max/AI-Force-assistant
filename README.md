@@ -32,6 +32,49 @@ Open http://127.0.0.1:8000. Pick a role in the top-right corner. The **Voice** t
 
 When `AUTH_MODE=mock`, tokens look like `mock:<user>:<role>`, for example `Authorization: Bearer mock:asha:technician`.
 
+## Knowledge-base profiles: Voltara demo and Cummins engines
+
+| Profile | Content | How to use |
+|---|---|---|
+| `voltara` (default) | Fictional "Voltara HX" inverter manuals, videos and web pages, bundled in `data/` | Nothing to set up |
+| `cummins` | 14 **public** Cummins engine PDFs: X15, B6.7 and L9 maintenance quick-reference guides; duty-cycle maintenance intervals; cooling-system recommendations; engine lamp guides (on-highway and Tier 4 Final off-highway); aftertreatment brochure; automotive and industrial warranties | Download once, then run with `KB_PROFILE=cummins` |
+
+```powershell
+.venv\Scripts\python -m scripts.fetch_sources
+```
+
+```powershell
+$env:KB_PROFILE = "cummins"; .venv\Scripts\python -m uvicorn fieldforce.api:app --port 8000
+```
+
+**How the Cummins content gets in**
+- `data/cummins/sources.json` lists the official PDF URLs on cummins.com and mart.cummins.com.
+- `scripts/fetch_sources.py` downloads them and extracts the text page by page. It rejoins lines the PDF wrapped mid-sentence and drops print artifacts.
+- The result is written to `data/cummins/kb/*.md`, with each file's source URL, SHA-256 and retrieval date in a header, and one section per page. Every answer cites the document and page, with a link to the PDF.
+
+**What is kept out of the repository**
+- The downloaded PDFs (`data/*/cache/`) and the extracted text (`data/*/kb/`) are git-ignored. The repository holds only the URL list, never copies of Cummins documents.
+- cummins.com web pages refuse automated access (HTTP 403), so only the PDFs are used. The script doesn't try to get around that.
+
+**Domain changes for engines**
+- **Safety rules:** fuel leaks or spray, carbon monoxide or fumes in the cab, hot or pressurised coolant, engine runaway, and swollen or exploding batteries all trigger the safety hand-off.
+- **Search:** keyword search matches word stems (oil/oils). When a question names an engine model ("the L9"), that model's documents are favoured.
+- **Chunks:** PDF-derived documents are split into smaller passages, because quick-reference guides are dense tables.
+- **Who sees what:** in `sources.json`, the duty-cycle intervals, cooling recommendations and aftertreatment brochure are set to technicians and supervisors only; everything else is visible to customers too. This is a demo setting, not a Cummins classification.
+
+**Results** (`KB_PROFILE=cummins python -m evals.run_eval evals/golden_cummins.json`, 17 cases):
+
+| Measure | Result |
+|---|---|
+| Right Cummins document cited | 100% |
+| Grounding | 1.0 |
+| Escalation accuracy | 100% |
+| Answer accuracy | 42%: **below the bar**, see below |
+
+The offline mock generator only quotes lines starting from the best-matching one, and it can't compose an answer from dense table rows. For example, it may return the fuel-filter priming procedure when asked for the fuel-filter interval, even though it cites the right L9 guide. With `LLM_MODE=azure` the model writes the answer from the same retrieved passages, so re-run this eval with Azure before drawing conclusions.
+
+> This is a prototype built on public documents. It is not an official Cummins product. Confirm procedures against the Owner's or Operation and Maintenance Manual for the engine serial number.
+
 ## How a question is answered
 
 ```
