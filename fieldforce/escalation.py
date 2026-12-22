@@ -13,7 +13,7 @@ from dataclasses import asdict, dataclass, field
 
 SAFETY_PATTERNS = [
     r"\bgas (leak|smell)\b", r"\bsmell(s|ing)? (of )?(gas|burning)\b", r"\bburning smell\b", r"\bsmoke\b",
-    r"\bfire\b", r"\bsparks?\b", r"\barc(ing| flash)\b", r"\b(electric )?shock(ed)?\b", r"\binjur(y|ed)\b",
+    r"\bfire\b(?!\s*(trucks?|department|apparatus|chiefs?|service|station|engines?|and emergency|market|fighters?))", r"\bsparks?\b", r"\barc(ing| flash)\b", r"\b(electric )?shock(ed)?\b", r"\binjur(y|ed)\b",
     r"\bbleeding\b", r"\bunconscious\b", r"\bexposed (live )?(wire|conductor)s?\b",
     # diesel engines
     r"\bfuel (leak|leaking|spray\w*)\b", r"\bleaking fuel\b", r"\bcarbon monoxide\b", r"\bco poisoning\b",

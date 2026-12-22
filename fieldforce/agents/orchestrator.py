@@ -28,6 +28,9 @@ VIDEO_HINTS = r"\b(show me|video|watch|demonstrat\w*|how do i (replace|install|f
 WEB_HINTS = r"\b(outage|status|down|known issue|bulletin|recall|announcement|opening hours|store|service area|maintenance window|update released|firmware release)\b"
 
 
+MEDIA_AGENT = {"doc": "document_agent", "video": "video_agent", "web": "web_agent"}
+
+
 def route(question: str) -> list[str]:
     q = question.lower()
     order = []
@@ -75,7 +78,17 @@ class SupportOrchestrator:
         else:
             qv = a.index.embedder.embed([question])[0]
             plan = route(question)
-            trace.append({"step": "route", "plan": plan})
+            led_by = "keywords"
+            if plan[0] == "document_agent":
+                # no explicit hint ("show me", "bulletin"...): lead with the agent that owns the best match
+                # across all media, so a video- or web-only answer isn't pre-empted by a weak manual hit
+                top = a.index.search(question, principal, top_k=1, query_vector=qv)
+                lead = MEDIA_AGENT.get(top[0].chunk.media) if top else None
+                if lead and lead != plan[0]:
+                    plan.remove(lead)
+                    plan.insert(0, lead)
+                led_by = "retrieval"
+            trace.append({"step": "route", "plan": plan, "led_by": led_by})
             best: AgentResult | None = None
             for name in plan:
                 r = self.agents[name].run(question, principal, qv)

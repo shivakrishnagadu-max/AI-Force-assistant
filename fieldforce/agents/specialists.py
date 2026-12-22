@@ -65,7 +65,10 @@ class VideoAgent(_Specialist):
         if not cited:
             return answer
         c = hits[cited[0] - 1].chunk
-        return f"{answer} Watch from {c.timestamp}: {c.url}?t={c.timestamp}"
+        h, m, s = (int(x) for x in (c.timestamp or "0:0:0").split(":"))
+        shown = f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+        # the source card links to the exact second; the text just says where to look
+        return f"{answer} Watch from {shown} in \"{c.title}\"."
 
 
 class WebAgent(_Specialist):

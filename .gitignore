@@ -9,3 +9,7 @@ venv/
 # downloaded third-party documents and their index (never committed)
 data/*/cache/
 data/*/kb/
+
+# fetched videos and web pages for third-party profiles (never committed)
+data/*/videos/
+data/*/web/

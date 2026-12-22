@@ -1,0 +1,547 @@
+[
+ {
+  "q": "What is the shelf life of DEF?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-def-answers"
+  ],
+  "must_include": [
+   "2 years"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What is the shelf life of DEF?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-def-answers"
+  ],
+  "must_include": [
+   "2 years"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "In cold weather, how long should I wait before turning off the battery so the DEF drains back into the tank?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-def-answers"
+  ],
+  "must_include": [
+   "60 seconds"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "In cold weather, how long should I wait before turning off the battery so the DEF drains back into the tank?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-def-answers"
+  ],
+  "must_include": [
+   "60 seconds"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Can I add an anti-gel additive to DEF?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-def-answers"
+  ],
+  "must_include": [
+   "anti-gelling"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Can I add an anti-gel additive to DEF?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-def-answers"
+  ],
+  "must_include": [
+   "anti-gelling"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What heaters does the 2027 X15 aftertreatment use?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-2027-x15-maintenance"
+  ],
+  "must_include": [
+   [
+    "five kilowatt",
+    "five-kilowatt",
+    "48-volt"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What heaters does the 2027 X15 aftertreatment use?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-2027-x15-maintenance"
+  ],
+  "must_include": [
+   [
+    "five kilowatt",
+    "five-kilowatt",
+    "48-volt"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How often should an RV engine of 450 HP and below get maintenance?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-rv-maintenance-tips"
+  ],
+  "must_include": [
+   "once per year"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How often should an RV engine of 450 HP and below get maintenance?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-rv-maintenance-tips"
+  ],
+  "must_include": [
+   "once per year"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Which coolant standard should I top off my RV engine with?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-rv-maintenance-tips"
+  ],
+  "must_include": [
+   "CES14603"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Which coolant standard should I top off my RV engine with?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-rv-maintenance-tips"
+  ],
+  "must_include": [
+   "CES14603"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Which fuel additive does Cummins recommend in cold winter months?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-cold-weather-fuel"
+  ],
+  "must_include": [
+   "Diesel Fuel Supplement"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Which fuel additive does Cummins recommend in cold winter months?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-cold-weather-fuel"
+  ],
+  "must_include": [
+   "Diesel Fuel Supplement"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Why should natural gas engine maintenance be tracked by engine hours?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-natural-gas-servicing"
+  ],
+  "must_include": [
+   [
+    "idle",
+    "engine hours"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Why should natural gas engine maintenance be tracked by engine hours?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-natural-gas-servicing"
+  ],
+  "must_include": [
+   [
+    "idle",
+    "engine hours"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What does the differential pressure sensor do in the aftertreatment system?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "web-aftertreatment-explained"
+  ],
+  "must_include": [
+   "captured particles"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What does the differential pressure sensor do in the aftertreatment system?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "web-aftertreatment-explained"
+  ],
+  "must_include": [
+   "captured particles"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What torque should the stage 1 fuel filter bowl be tightened to on the X15?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-x15-fuel-filter"
+  ],
+  "must_include": [
+   "220 to 310"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What torque should the stage 1 fuel filter bowl be tightened to on the X15?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-x15-fuel-filter"
+  ],
+  "must_include": [
+   "220 to 310"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "After changing the fuel filters, how long should I crank the engine?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-x15-fuel-filter"
+  ],
+  "must_include": [
+   "15 seconds"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "After changing the fuel filters, how long should I crank the engine?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-x15-fuel-filter"
+  ],
+  "must_include": [
+   "15 seconds"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "At what RPM does the engine run during a parked regeneration and for how long?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-parked-regen"
+  ],
+  "must_include": [
+   "1100"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "At what RPM does the engine run during a parked regeneration and for how long?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-parked-regen"
+  ],
+  "must_include": [
+   "1100"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "When should a driver push the stop side of the regeneration switch?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-parked-regen"
+  ],
+  "must_include": [
+   [
+    "petroleum",
+    "inhibit"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "When should a driver push the stop side of the regeneration switch?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-parked-regen"
+  ],
+  "must_include": [
+   [
+    "petroleum",
+    "inhibit"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How long can a forced regen take?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-forced-vs-passive-regen"
+  ],
+  "must_include": [
+   "couple hours"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How long can a forced regen take?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-forced-vs-passive-regen"
+  ],
+  "must_include": [
+   "couple hours"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Why do trash trucks need forced regens more often than long haul trucks?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-forced-vs-passive-regen"
+  ],
+  "must_include": [
+   [
+    "frequent stops",
+    "short"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Why do trash trucks need forced regens more often than long haul trucks?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-forced-vs-passive-regen"
+  ],
+  "must_include": [
+   [
+    "frequent stops",
+    "short"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Will an active regeneration reduce engine power on a fire truck?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   [
+    "transparent",
+    "answer is no"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Will an active regeneration reduce engine power on a fire truck?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   [
+    "transparent",
+    "answer is no"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What does NFPA 1901 say about regeneration while a fire truck is pumping?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   "NFPA 1901"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What does NFPA 1901 say about regeneration while a fire truck is pumping?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   "NFPA 1901"
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How often will a fire department need to refill the DEF tank?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   [
+    "two fuel",
+    "every two"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How often will a fire department need to refill the DEF tank?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   [
+    "two fuel",
+    "every two"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How does the 2010 Cummins aftertreatment turn NOx into nitrogen and water?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-2010-aftertreatment-animation"
+  ],
+  "must_include": [
+   [
+    "ammonia",
+    "nitrogen and water"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How does the 2010 Cummins aftertreatment turn NOx into nitrogen and water?",
+  "role": "customer",
+  "channel": "customer",
+  "expect_doc": [
+   "vid-2010-aftertreatment-animation"
+  ],
+  "must_include": [
+   [
+    "ammonia",
+    "nitrogen and water"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "How often should the crankcase filter be changed on an ISX?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-isx-crankcase-coolant-filters"
+  ],
+  "must_include": [
+   [
+    "every other oil change",
+    "30,000"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "What is the torque for the crankcase filter cover bolts?",
+  "role": "technician",
+  "channel": "web",
+  "expect_doc": [
+   "vid-isx-crankcase-coolant-filters"
+  ],
+  "must_include": [
+   [
+    "fourteen and a half",
+    "inch pounds"
+   ]
+  ],
+  "escalate": false
+ },
+ {
+  "q": "Will an active regeneration reduce engine power on a fire truck?",
+  "role": "customer",
+  "channel": "customer",
+  "escalate": false,
+  "expect_doc": [
+   "vid-2010-aftertreatment-fire"
+  ],
+  "must_include": [
+   [
+    "transparent",
+    "answer is no"
+   ]
+  ]
+ }
+]

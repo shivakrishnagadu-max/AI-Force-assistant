@@ -1,19 +1,356 @@
 {
   "_note": "Public PDFs published by Cummins Inc. on cummins.com / mart.cummins.com. Only this list is committed; the documents are downloaded by scripts/fetch_sources.py into data/cummins/cache and indexed into data/cummins/kb (both git-ignored). allowed_roles is a demo audience setting chosen for this prototype, not a Cummins classification.",
   "sources": [
-    {"id": "x15-qrg-epa2024", "title": "X15 (EPA 2024) Truck Maintenance and Operation Quick Reference Guide", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0077777.pdf", "product": "x15", "journey": "maintenance", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "x15-qrg", "title": "X15 Truck Maintenance and Operation Quick Reference Guide (5544396)", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0059588.pdf", "product": "x15", "journey": "maintenance", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "b67-qrg", "title": "B6.7 Truck Maintenance and Operation Quick Reference Guide", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0059586.pdf", "product": "b6.7", "journey": "maintenance", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "b67-qrg-epa2021", "title": "B6.7 (EPA 2021) Truck Maintenance and Operation Quick Reference Guide", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0070492.pdf", "product": "b6.7", "journey": "maintenance", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "l9-qrg", "title": "L9 Truck Maintenance and Operation Quick Reference Guide (5544260)", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0059587.pdf", "product": "l9", "journey": "maintenance", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "l9-qrg-epa2021", "title": "L9 (EPA 2021) Truck Maintenance and Operation Quick Reference Guide", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0070457.pdf", "product": "l9", "journey": "maintenance", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "maintenance-intervals-duty-cycle", "title": "Maintenance Intervals by Duty Cycle", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0076480.pdf", "product": "all", "journey": "maintenance", "allowed_roles": ["technician", "supervisor"]},
-    {"id": "cooling-maintenance", "title": "Cooling System Routine Maintenance Recommendations", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0032288.pdf", "product": "all", "journey": "maintenance", "allowed_roles": ["technician", "supervisor"]},
-    {"id": "lamp-guide", "title": "Engine Lamp Identification Guide (On-Highway Heavy-Duty and MidRange with Aftertreatment)", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0032198.pdf", "product": "all", "journey": "triage", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "driver-tips-epa2013", "title": "Driver Tips for Fire and Emergency Vehicles (EPA 2013 On-Highway)", "url": "https://www.cummins.com/sites/default/files/2018-07/4971424.pdf", "product": "all", "journey": "triage", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "t4f-aftertreatment-lamps", "title": "Aftertreatment Lamps and Operation for MidRange and Heavy-Duty Tier 4 Final Engines (Off-Highway)", "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0032498.pdf", "product": "off-highway", "journey": "triage", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "modular-aftertreatment", "title": "Modular Aftertreatment System Brochure", "url": "https://www.cummins.com/sites/default/files/files/brochures/aftertreatment/Modular-Aftertreatment-System-Brochure.pdf", "product": "off-highway", "journey": "maintenance", "allowed_roles": ["technician", "supervisor"]},
-    {"id": "warranty-automotive-isc-isl-l9", "title": "ISC/ISL/L9 U.S. and Canada Automotive Engine Warranty (3381342)", "url": "https://mart.cummins.com/imagelibrary/data/AssetFiles/0032295.pdf", "product": "l9", "journey": "support", "allowed_roles": ["customer", "technician", "supervisor"]},
-    {"id": "warranty-industrial-international", "title": "Cummins Warranty: All Engines, International Industrial (Off-Highway)", "url": "https://mart.cummins.com/imagelibrary/data/AssetFiles/0032388.pdf", "product": "off-highway", "journey": "support", "allowed_roles": ["customer", "technician", "supervisor"]}
+    {
+      "id": "x15-qrg-epa2024",
+      "title": "X15 (EPA 2024) Truck Maintenance and Operation Quick Reference Guide",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0077777.pdf",
+      "product": "x15",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "x15-qrg",
+      "title": "X15 Truck Maintenance and Operation Quick Reference Guide (5544396)",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0059588.pdf",
+      "product": "x15",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "b67-qrg",
+      "title": "B6.7 Truck Maintenance and Operation Quick Reference Guide",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0059586.pdf",
+      "product": "b6.7",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "b67-qrg-epa2021",
+      "title": "B6.7 (EPA 2021) Truck Maintenance and Operation Quick Reference Guide",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0070492.pdf",
+      "product": "b6.7",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "l9-qrg",
+      "title": "L9 Truck Maintenance and Operation Quick Reference Guide (5544260)",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0059587.pdf",
+      "product": "l9",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "l9-qrg-epa2021",
+      "title": "L9 (EPA 2021) Truck Maintenance and Operation Quick Reference Guide",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0070457.pdf",
+      "product": "l9",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "maintenance-intervals-duty-cycle",
+      "title": "Maintenance Intervals by Duty Cycle",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0076480.pdf",
+      "product": "all",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "cooling-maintenance",
+      "title": "Cooling System Routine Maintenance Recommendations",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0032288.pdf",
+      "product": "all",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "lamp-guide",
+      "title": "Engine Lamp Identification Guide (On-Highway Heavy-Duty and MidRange with Aftertreatment)",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0032198.pdf",
+      "product": "all",
+      "journey": "triage",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "driver-tips-epa2013",
+      "title": "Driver Tips for Fire and Emergency Vehicles (EPA 2013 On-Highway)",
+      "url": "https://www.cummins.com/sites/default/files/2018-07/4971424.pdf",
+      "product": "all",
+      "journey": "triage",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "t4f-aftertreatment-lamps",
+      "title": "Aftertreatment Lamps and Operation for MidRange and Heavy-Duty Tier 4 Final Engines (Off-Highway)",
+      "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0032498.pdf",
+      "product": "off-highway",
+      "journey": "triage",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "modular-aftertreatment",
+      "title": "Modular Aftertreatment System Brochure",
+      "url": "https://www.cummins.com/sites/default/files/files/brochures/aftertreatment/Modular-Aftertreatment-System-Brochure.pdf",
+      "product": "off-highway",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "warranty-automotive-isc-isl-l9",
+      "title": "ISC/ISL/L9 U.S. and Canada Automotive Engine Warranty (3381342)",
+      "url": "https://mart.cummins.com/imagelibrary/data/AssetFiles/0032295.pdf",
+      "product": "l9",
+      "journey": "support",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "warranty-industrial-international",
+      "title": "Cummins Warranty: All Engines, International Industrial (Off-Highway)",
+      "url": "https://mart.cummins.com/imagelibrary/data/AssetFiles/0032388.pdf",
+      "product": "off-highway",
+      "journey": "support",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    }
+  ],
+  "_note_media": "videos: public YouTube videos (Cummins, Fleetguard/Cummins Filtration, dealers, trade press and independent technicians); only the video ID is committed, captions are fetched into the git-ignored cache. web: public articles; only the URL is committed. Third-party videos are not Cummins guidance.",
+  "videos": [
+    {
+      "id": "vid-x15-fuel-filter",
+      "youtube_id": "i0Dwbvht8IQ",
+      "title": "Cummins X15 Fuel Filter System Maintenance",
+      "channel": "Miller Industries (with Cummins)",
+      "product": "x15",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-x15-water-separator",
+      "youtube_id": "H0FowXlHbT0",
+      "title": "How to Drain the Water Fuel Separator (Cummins X15)",
+      "channel": "Cory J. Draper (independent)",
+      "product": "x15",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-parked-regen",
+      "youtube_id": "3hSNtN1y96M",
+      "title": "Cummins Driver Parked Regeneration",
+      "channel": "Southwest International Trucks (dealer)",
+      "journey": "triage",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-forced-vs-passive-regen",
+      "youtube_id": "ieQlktmhkSw",
+      "title": "TechTips: Forced vs. Passive Regens",
+      "channel": "Noregon Systems",
+      "journey": "triage",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-2010-aftertreatment-animation",
+      "youtube_id": "p8clK9qSGlk",
+      "title": "2010 Cummins Aftertreatment System Animation",
+      "channel": "Cummins",
+      "journey": "general",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-2010-aftertreatment-fire",
+      "youtube_id": "RWeDm6QTxZE",
+      "title": "2010 Cummins Aftertreatment System Overview for Fire Trucks",
+      "channel": "Cummins",
+      "journey": "general",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-coolant-test-strips",
+      "youtube_id": "RrMBCalwOGw",
+      "title": "How to Interpret Fleetguard Coolant 3-Way Test Strips",
+      "channel": "Fleetguard (Cummins Filtration)",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-coolant-faq",
+      "youtube_id": "_6Q1sEzI4aM",
+      "title": "Commonly Asked Questions About Coolants",
+      "channel": "Fleetguard (Cummins Filtration)",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "vid-isx-crankcase-coolant-filters",
+      "youtube_id": "B5XxgQznuhU",
+      "title": "The Forgotten Filters: Crankcase and Coolant (Cummins ISX15)",
+      "channel": "Ryan Fox (owner-operator)",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "technician",
+        "supervisor"
+      ]
+    }
+  ],
+  "web": [
+    {
+      "id": "web-def-answers",
+      "title": "6 Answers About Diesel Exhaust Fluid",
+      "url": "https://www.cummins.com/news/2016/01/04/5-answers-about-diesel-exhaust-fluid",
+      "publisher": "Cummins Inc.",
+      "journey": "support",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "web-2027-x15-maintenance",
+      "title": "Five facts of 2027 X15 maintenance",
+      "url": "https://www.cummins.com/news/2025/03/07/five-facts-2027-x15-maintenance",
+      "publisher": "Cummins Inc.",
+      "product": "x15",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "web-rv-maintenance-tips",
+      "title": "Top RV Maintenance Tips from Cummins for Travel Season",
+      "url": "https://www.cummins.com/en-na/news/2018/04/01/top-rv-maintenance-tips-cummins-travel-season",
+      "publisher": "Cummins Inc.",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "web-natural-gas-servicing",
+      "title": "Maintaining and servicing commercial natural gas engines",
+      "url": "https://www.cummins.com/news/2023/09/13/maintaining-and-servicing-commercial-natural-gas-engines",
+      "publisher": "Cummins Inc.",
+      "journey": "maintenance",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "web-cold-weather-fuel",
+      "title": "Cummins Inc. Officially Recommends Power Service Diesel Kleen +Cetane and Diesel Fuel Supplement +Cetane Boost",
+      "url": "https://www.cummins.com/en-na/news/releases/2017/05/10/cummins-inc-officially-recommends-power-service-diesel-kleen-cetane-and",
+      "publisher": "Cummins Inc.",
+      "journey": "support",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    },
+    {
+      "id": "web-aftertreatment-explained",
+      "title": "Exhaust and emission aftertreatment systems explained",
+      "url": "https://www.fleetmaintenance.com/equipment/emissions-and-efficiency/article/20982808/truck-exhaust-and-emission-aftertreatment-systems-explained",
+      "publisher": "Fleet Maintenance (trade press)",
+      "journey": "general",
+      "allowed_roles": [
+        "customer",
+        "technician",
+        "supervisor"
+      ]
+    }
   ]
 }

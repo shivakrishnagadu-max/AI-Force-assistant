@@ -52,8 +52,18 @@ $env:KB_PROFILE = "cummins"; .venv\Scripts\python -m uvicorn fieldforce.api:app 
 - `scripts/fetch_sources.py` downloads them and extracts the text page by page. It rejoins lines the PDF wrapped mid-sentence and drops print artifacts.
 - The result is written to `data/cummins/kb/*.md`, with each file's source URL, SHA-256 and retrieval date in a header, and one section per page. Every answer cites the document and page, with a link to the PDF.
 
+**Videos and web pages for the video and web agents**
+- `sources.json` also lists 9 YouTube videos (Cummins, Fleetguard/Cummins Filtration, a dealer, a trade publication and independent technicians) and 6 web pages (5 Cummins articles and one trade-press explainer). Third-party videos are not Cummins guidance.
+- Videos: the script fetches each video's public captions with `youtube-transcript-api`, merges them into ~30-word segments with start times, and writes `data/cummins/videos/<id>.json`. Answers cite the video and timestamp, and the source link opens the video at that moment.
+- If YouTube refuses caption requests (it rate-limits by IP and answers "IpBlocked"), paste the transcript from YouTube's **Show transcript** panel into `data/cummins/cache/<id>.transcript.txt`, using the id from `sources.json` (for example `vid-parked-regen.transcript.txt`), and run the script again. It reads the pasted text instead.
+- Web pages: the main text is extracted with `trafilatura` into `data/cummins/web/<id>.json`.
+- Routing: with no hint in the question ("show me", "bulletin"…), customer support starts with the agent whose source type has the best match, so a video- or web-only answer isn't pre-empted by a weak manual hit. When different source types are ranked together, manuals win near ties against web pages (weight 0.9).
+- Status: 7 of the 9 videos are indexed, from transcripts pasted in after YouTube blocked automated caption requests. Each transcript's opening and word count were checked against the real captions before use. The two Fleetguard coolant videos are still missing.
+- Eval: `KB_PROFILE=cummins python -m evals.run_eval evals/golden_cummins_media.json` runs 9 web-only and 12 video-only questions on the technician and customer paths (41 cases). All pass.
+- Known weak spot: for "What is the DEF filter replacement interval in hours?" a fuel-filter video passage ranks above the manual, because it says "filter" many times. The manual is still cited and the answer includes 6,750 hours.
+
 **What is kept out of the repository**
-- The downloaded PDFs (`data/*/cache/`) and the extracted text (`data/*/kb/`) are git-ignored. The repository holds only the URL list, never copies of Cummins documents.
+- The downloaded PDFs, captions and pages (`data/*/cache/`) and the extracted text (`data/*/kb/`, `data/*/videos/`, `data/*/web/`) are git-ignored. The repository holds only the URL list, never copies of Cummins documents.
 - cummins.com web pages refuse automated access (HTTP 403), so only the PDFs are used. The script doesn't try to get around that.
 
 **Domain changes for engines**

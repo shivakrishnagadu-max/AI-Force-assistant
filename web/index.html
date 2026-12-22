@@ -79,6 +79,7 @@
             background:var(--soft); border:1px solid var(--line); font-size:10.5px; font-weight:650; color:var(--ink-2); vertical-align:2px; }
   .sources { margin-top:14px; display:grid; gap:8px; }
   .sources h4, .side h4 { margin:0 0 2px; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .sources > * { min-width:0; }
   .src { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--soft); text-decoration:none; color:var(--ink); }
   a.src:hover { border-color:var(--brand); background:var(--card); }
   .src .n { width:22px; height:22px; border-radius:6px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; font-size:11px; font-weight:650; flex:none; }
@@ -275,7 +276,7 @@ const REASONS = {
   low_grounding: ["A specialist will confirm this answer", "Specialist review"],
 };
 const ROUTES = { emergency: "Emergency", supervisor: "Supervisor", tier2: "Tier 2 specialist", customer_care: "Customer care" };
-const AGENTS = { document_agent: "Manuals agent", video_agent: "Video agent", web_agent: "Service notices agent", human: "Customer care" };
+const AGENTS = { document_agent: "Manuals agent", video_agent: "Video agent", web_agent: "Web agent", human: "Customer care" };
 
 let PROFILE = { examples: {}, brand: {} }, tab = "web";
 const sessions = {}, logs = {};
@@ -352,9 +353,11 @@ async function api(path, body) {
 }
 function speak(text) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 
-function splitLabel(label) { const [title, ...rest] = String(label).split(" > "); return { title, where: rest.join(" › ") }; }
+function splitLabel(label) { const [title, ...rest] = String(label).replace(/\s*@\s*\d+:\d{2}:\d{2}$/, "").split(" > "); const where = rest.filter(x => x.trim() !== title.trim()).join(" › "); return { title, where }; }
 function sourceHref(c) {
   if (!c.url || !/^https?:/.test(c.url)) return "";
+  const ts = /^(\d+):(\d{2}):(\d{2})$/.exec(c.timestamp || "");
+  if (c.media === "video" && ts) return c.url + (c.url.includes("?") ? "&" : "?") + "t=" + (+ts[1] * 3600 + +ts[2] * 60 + +ts[3]) + "s";
   const page = /Page (\d+)/.exec(c.label || ""); const pdf = /\.pdf($|\?)/i.test(c.url);
   return c.url + (pdf && page ? "#page=" + page[1] : "");
 }
@@ -362,8 +365,8 @@ function sourcesHtml(cites) {
   if (!cites || !cites.length) return "";
   return `<div class="sources"><h4>Sources</h4>${cites.map(c => {
     const { title, where } = splitLabel(c.label), href = sourceHref(c);
-    const kind = c.media === "video" ? "Video" : c.media === "web" ? "Service notice" : "Document";
-    const inner = `<span class="n">${c.n}</span><span class="t"><b>${esc(title)}</b><span>${esc(kind)}${where ? " · " + esc(where) : ""}${c.timestamp ? " · " + esc(c.timestamp) : ""}</span></span>${href ? '<span class="open">Open ↗</span>' : ""}`;
+    const kind = c.media === "video" ? "Video" : c.media === "web" ? "Web page" : "Document";
+    const inner = `<span class="n">${c.n}</span><span class="t"><b>${esc(title)}</b><span>${esc(kind)}${where ? " · " + esc(where) : ""}${c.timestamp ? " · from " + esc(c.timestamp.replace(/^00:/, "").replace(/^0(\d:)/, "$1")) : ""}</span></span>${href ? '<span class="open">Open ↗</span>' : ""}`;
     return href ? `<a class="src" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="src">${inner}</div>`;
   }).join("")}</div>`;
 }

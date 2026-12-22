@@ -74,7 +74,7 @@ class Outbox(BaseModel):
 
 @app.get("/")
 def index():
-    return FileResponse(WEB / "index.html")
+    return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})  # always pick up UI updates
 
 
 @app.get("/v1/profile")

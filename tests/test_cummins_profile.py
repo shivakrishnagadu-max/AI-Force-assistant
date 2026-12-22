@@ -70,6 +70,46 @@ def test_technician_only_cummins_docs_hidden_from_customers(cummins_assistant):
     assert hits and all("customer" in h.chunk.allowed_roles for h in hits)
 
 
+web_fetched = pytest.mark.skipif(not any((CUMMINS / "web").glob("*.json")), reason="run `python -m scripts.fetch_sources` first")
+
+
+@web_fetched
+def test_customer_question_only_on_the_web_is_routed_to_the_web_agent(cummins_assistant):
+    from fieldforce.agents.orchestrator import SupportOrchestrator
+
+    r = SupportOrchestrator(cummins_assistant).handle(CUST, "What is the shelf life of DEF?")
+    assert r["escalation"] is None and r["resolved_by"] == "web_agent"
+    assert r["citations"][0]["doc_id"] == "web-def-answers" and "2 years" in r["answer"]
+    assert r["trace"][0]["led_by"] == "retrieval"
+
+
+@web_fetched
+def test_manual_beats_article_on_a_near_tie(cummins_assistant):
+    hits = cummins_assistant.index.search("What is the DEF filter replacement interval in hours?", TECH, top_k=5)
+    ranked = [h.chunk.media for h in hits if h.chunk.media in ("doc", "web")]
+    assert ranked[0] == "doc"  # the X15 guide's 6,750-hour row beats the DEF article's "Q6: DEF filter"
+
+
+@pytest.mark.parametrize("q, escalates", [
+    ("Will an active regeneration reduce engine power on a fire truck?", False),
+    ("How often will a fire department need to refill the DEF tank?", False),
+    ("My engine is on fire", True),
+    ("There is a fire in the engine bay", True),
+])
+def test_fire_vehicles_are_not_fire_hazards(q, escalates):
+    assert pre_check(q, "internal", SessionState()).escalate is escalates
+
+
+def test_pasted_youtube_transcript_is_parsed_into_timed_segments():
+    from scripts.fetch_sources import parse_pasted_transcript, transcript_segments
+
+    snippets = parse_pasted_transcript("0:05\nloosen the filter\nby hand\n1:02:10\n[Music]\n12:30\nprime it")
+    assert [s["start"] for s in snippets] == [5, 3730, 750]
+    segs = transcript_segments(snippets, words_per_segment=2)
+    assert segs[0] == {"start": "00:00:05", "text": "Loosen the filter by hand."}
+    assert all("[Music]" not in s["text"] for s in segs)
+
+
 def test_mock_reader_joins_table_labels_and_drops_stubs():
     from fieldforce.rag.llm import _readable
 

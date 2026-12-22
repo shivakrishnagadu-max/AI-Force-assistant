@@ -26,6 +26,11 @@ class Hit:
     semantic: float = 0.0
 
 
+# When results from several source types are ranked together, official manuals win a near tie
+# against secondary articles (web pages). Videos are kept level: how-to videos are often the best answer.
+SOURCE_AUTHORITY = {"doc": 1.0, "video": 1.0, "web": 0.9}
+
+
 class LocalHybridIndex:
     """BM25 + cosine, fused with a saturating normaliser so scores are stable
     enough to drive escalation thresholds."""
@@ -74,6 +79,7 @@ class LocalHybridIndex:
         qv = query_vector or self.embedder.embed([query])[0]
         ql = query.lower()
         named = {p for p in self.products if re.search(rf"(?<![a-z0-9]){re.escape(p)}(?![a-z0-9])", ql)}
+        mixed = media is None or len(media) > 1
         hits: list[Hit] = []
         for i, c in enumerate(self.chunks):
             if not principal.can_read(c.allowed_roles):
@@ -88,6 +94,8 @@ class LocalHybridIndex:
             score = self.alpha * sem + (1 - self.alpha) * lex_n
             if named and c.product.lower() != "all":
                 score *= 1.2 if c.product.lower() in named else 0.75  # "the L9" -> prefer L9 documents
+            if mixed:
+                score *= SOURCE_AUTHORITY.get(c.media, 1.0)  # manuals outrank articles on a near tie
             hits.append(Hit(c, min(score, 1.0), lex_n, sem))
         hits.sort(key=lambda h: h.score, reverse=True)
         return hits[:top_k]
