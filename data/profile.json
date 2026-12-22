@@ -3,9 +3,30 @@
   "app_title": "AI Field Force Assistant",
   "disclaimer": "Demo knowledge base for a fictional \"Voltara HX\" inverter.",
   "examples": {
-    "web": ["What does error E42 mean?", "Lockout procedure before work", "I can smell burning"],
-    "voice": ["torque for the DC terminal bolts", "What does error E17 mean?"],
-    "customer": ["Show me how to clean the air filter", "Is there an outage?", "I want a refund"]
+    "web": [
+      "What does error E42 mean?",
+      "Lockout procedure before work",
+      "I can smell burning"
+    ],
+    "voice": [
+      "torque for the DC terminal bolts",
+      "What does error E17 mean?"
+    ],
+    "customer": [
+      "Show me how to clean the air filter",
+      "Is there an outage?",
+      "I want a refund"
+    ]
   },
-  "offline_faq": ["What does error E42 mean?", "What is the torque for the DC terminal bolts?"]
+  "offline_faq": [
+    "What does error E42 mean?",
+    "What is the torque for the DC terminal bolts?"
+  ],
+  "brand": {
+    "company": "Voltara",
+    "product": "Field Assistant",
+    "primary": "#2457D6",
+    "primary_hover": "#1C45AD",
+    "tagline": "Instant, sourced answers from service documentation for technicians and customers."
+  }
 }

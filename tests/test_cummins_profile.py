@@ -68,3 +68,24 @@ def test_lamp_question_answered_from_cummins_lamp_guide(cummins_assistant):
 def test_technician_only_cummins_docs_hidden_from_customers(cummins_assistant):
     hits = cummins_assistant.index.search("DEF filter interval hours", CUST, top_k=20)
     assert hits and all("customer" in h.chunk.allowed_roles for h in hits)
+
+
+def test_mock_reader_joins_table_labels_and_drops_stubs():
+    from fieldforce.rag.llm import _readable
+
+    text = "Flashing Red Stop Engine Lamp. Indicates driver has 30 seconds to stop. It should. Vehicle must not be operated."
+    out = _readable(text)
+    assert out[0] == "Flashing Red Stop Engine Lamp: Indicates driver has 30 seconds to stop."
+    assert "It should." not in out
+    assert _readable("The lamp means stop the vehicle")[-1].endswith("…")  # cut by the chunk window
+
+
+def test_brand_assets_are_served_safely():
+    from fastapi.testclient import TestClient
+
+    from fieldforce import api
+
+    c = TestClient(api.app)
+    assert "brand" in c.get("/v1/profile").json()
+    assert c.get("/brand/..%2F..%2F.env").status_code == 404
+    assert c.get("/brand/profile.json").status_code == 404  # only image types

@@ -54,7 +54,7 @@ def pre_check(question: str, audience: str, state: SessionState) -> Decision:
     state.turns += 1
     if _any(SAFETY_PATTERNS, question):
         msg = (
-            "This sounds like a safety hazard. Stop work, keep clear of the equipment and isolate power only if it is safe to do so. "
+            "This sounds like a safety hazard. Stop work and keep clear. Shut the equipment down and isolate it only if it is safe to do so. "
             if audience == "internal"
             else "For your safety, keep away from the equipment and do not touch it. If there is fire, smoke or a smell of gas, leave the area and call your local emergency number. "
         )

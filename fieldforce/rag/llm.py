@@ -6,6 +6,8 @@ from source sentences, so it is grounded by construction and runs offline.
 """
 from __future__ import annotations
 
+import re
+
 from ..config import settings
 from .retriever import Hit
 from .text import sentences, tokens
@@ -29,6 +31,33 @@ def _sources_block(hits: list[Hit]) -> str:
     return "\n\n".join(f"[{i}] {h.chunk.label}\n{h.chunk.text}" for i, h in enumerate(hits, 1))
 
 
+def _label(s: str) -> bool:
+    """A short title-case line such as a table row name ("Flashing Red Stop Engine Lamp")."""
+    words = re.findall(r"[A-Za-z][\w/'-]*", s)
+    caps = sum(w[0].isupper() for w in words)
+    return 2 <= len(words) <= 10 and caps / len(words) > 0.7 and not s.rstrip().endswith(("?", "!"))
+
+
+def _readable(text: str, skip: str = "") -> list[str]:
+    """Sentences fit to read out. PDF tables put a row's name on its own line: join it to the
+    description that follows ("Name: Indicates ..."); drop stubs such as "It should"."""
+    out: list[str] = []
+    label = ""
+    for s in sentences(text):
+        if s.rstrip(".").lower() == skip:
+            continue
+        if _label(s):
+            label = s.rstrip(". ")
+            continue
+        if len(re.findall(r"[A-Za-z][\w/'-]*", s)) < 3:
+            continue
+        out.append(f"{label}: {s}" if label else s)
+        label = ""
+    if out and not out[-1].rstrip().endswith((".", "!", "?", ":", ")")):
+        out[-1] = out[-1].rstrip() + "…"  # the chunk window cut this sentence; say so
+    return out
+
+
 class MockLLM:
     name = "mock-extractive"
 
@@ -40,7 +69,7 @@ class MockLLM:
         best = hits[0]
         picked: list[tuple[int, str]] = []
         heading = best.chunk.section.strip().rstrip(".").lower()
-        sents = [s for s in sentences(best.chunk.text) if s.rstrip(".").lower() != heading]
+        sents = _readable(best.chunk.text, skip=heading)
         # start at the sentence that best matches the question (first one on ties), keep source order;
         # PDF pages hold many unrelated rows, so "first sentence with any overlap" is not enough
         overlaps = [len(q & set(tokens(s))) for s in sents]
@@ -50,7 +79,7 @@ class MockLLM:
         # add one strongly-matching sentence from the runner-up source, if any
         if len(picked) < limit and len(hits) > 1:
             cand = max(
-                ((len(q & set(tokens(s))), s) for s in sentences(hits[1].chunk.text)), default=(0, "")
+                ((len(q & set(tokens(s))), s) for s in _readable(hits[1].chunk.text)), default=(0, "")
             )
             if cand[0] >= 2:
                 picked.append((2, cand[1]))

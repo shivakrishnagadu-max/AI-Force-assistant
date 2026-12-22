@@ -69,9 +69,14 @@ $env:KB_PROFILE = "cummins"; .venv\Scripts\python -m uvicorn fieldforce.api:app 
 | Right Cummins document cited | 100% |
 | Grounding | 1.0 |
 | Escalation accuracy | 100% |
-| Answer accuracy | 42%: **below the bar**, see below |
+| Answer accuracy | 58%: **below the bar**, see below |
 
-The offline mock generator only quotes lines starting from the best-matching one, and it can't compose an answer from dense table rows. For example, it may return the fuel-filter priming procedure when asked for the fuel-filter interval, even though it cites the right L9 guide. With `LLM_MODE=azure` the model writes the answer from the same retrieved passages, so re-run this eval with Azure before drawing conclusions.
+The offline mock generator only quotes lines starting from the best-matching one, and it can't compose an answer from dense table rows. It does join a table row's name to its description ("Flashing Red Stop Engine Lamp: Indicates…"), drop broken half-sentences, and mark a sentence cut off at a passage boundary with "…". For example, it may return the fuel-filter priming procedure when asked for the fuel-filter interval, even though it cites the right L9 guide. With `LLM_MODE=azure` the model writes the answer from the same retrieved passages, so re-run this eval with Azure before drawing conclusions.
+
+**Branding**
+- Each profile's `profile.json` has a `brand` block: company, product name, tagline, primary colour and an optional logo file. The page picks these up from `/v1/profile`, so switching `KB_PROFILE` re-skins the whole app.
+- Logos live in `data/<profile>/brand/` and are served from `/brand/<file>` (image types only). The Cummins logo is the official mark from Wikimedia Commons (public domain as a simple text logo, but a Cummins trademark), filled with Cummins red.
+- The **Technical details** switch in the header shows grounding scores, retrieval scores and agent traces. It's off by default for client demos.
 
 > This is a prototype built on public documents. It is not an official Cummins product. Confirm procedures against the Owner's or Operation and Maintenance Manual for the engine serial number.
 

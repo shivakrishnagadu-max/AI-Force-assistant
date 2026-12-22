@@ -80,7 +80,20 @@ def index():
 @app.get("/v1/profile")
 def profile():
     """Public: title, disclaimer and example questions for the active knowledge base."""
-    return {k: PROFILE.get(k) for k in ("name", "app_title", "disclaimer", "examples")}
+    return {k: PROFILE.get(k) for k in ("name", "app_title", "disclaimer", "examples", "brand")}
+
+
+BRAND_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
+
+
+@app.get("/brand/{name}")
+def brand_asset(name: str):
+    """Public: logo and other brand files from <data_dir>/brand (flat names only)."""
+    path = (settings.data_dir / "brand" / name).resolve()
+    if path.parent != (settings.data_dir / "brand").resolve() or path.suffix.lower() not in BRAND_TYPES or not path.is_file():
+        raise HTTPException(404, "not found")
+    return FileResponse(path, media_type=BRAND_TYPES[path.suffix.lower()],
+                        headers={"Cache-Control": "public, max-age=3600", "Content-Security-Policy": "script-src 'none'"})
 
 
 @app.get("/health")

@@ -3,189 +3,429 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Field Force Assistant</title>
+<title>Field Assistant</title>
+<link rel="icon" id="favicon" href="data:,">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#2457d6; --warn:#b42318; --ok:#067647; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --muted:#98a2b3; --line:#2b3240; --accent:#7aa2ff; --warn:#ff8a80; --ok:#6ce9a6; } }
+  :root {
+    --brand:#2457d6; --brand-hover:#1c45ad; --ink:#1a1a1a; --ink-2:#3d3d3d; --muted:#6b6b6b; --line:#e3e3e3;
+    --bg:#f4f4f4; --card:#fff; --soft:#f8f8f8; --warn:#b42318; --warn-bg:#fef3f2; --amber:#b54708; --amber-bg:#fffaeb;
+    --ok:#067647; --ok-bg:#ecfdf3; --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
-  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
-  header h1 { font-size:17px; margin:0 auto 0 0; }
-  nav button, .send, select, input, textarea { font:inherit; }
-  nav { display:flex; gap:4px; }
-  nav button { border:1px solid var(--line); background:transparent; color:var(--ink); padding:6px 12px; border-radius:8px; cursor:pointer; }
-  nav button[aria-selected=true] { background:var(--accent); color:#fff; border-color:var(--accent); }
-  select { padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
-  main { max-width:880px; margin:0 auto; padding:20px; }
-  .hint { color:var(--muted); font-size:13px; margin:0 0 12px; }
-  #log { display:flex; flex-direction:column; gap:12px; min-height:240px; }
-  .msg { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-  .msg.user { align-self:flex-end; background:var(--accent); color:#fff; border-color:var(--accent); max-width:75%; }
-  .msg.esc { border-color:var(--warn); }
-  .meta { color:var(--muted); font-size:12px; margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 14px; }
-  .tag { font-size:12px; font-weight:600; }
-  .tag.warn { color:var(--warn); } .tag.ok { color:var(--ok); }
-  .cites { margin:8px 0 0; padding-left:18px; font-size:13px; }
-  form { display:flex; gap:8px; margin-top:16px; }
-  textarea { flex:1; resize:vertical; min-height:44px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
-  .send { padding:0 18px; border-radius:10px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
-  .mic { width:56px; font-size:22px; }
-  .mic.on { background:var(--warn); }
-  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:12px; }
-  details summary { cursor:pointer; color:var(--muted); font-size:12px; }
-  .rtbar { display:flex; gap:12px; align-items:center; }
-  .rtbar .send { padding:10px 18px; }
-  .rtbar .send.on { background:var(--warn); }
-  .rtgrid { display:grid; grid-template-columns: 1fr 260px; gap:16px; margin-top:14px; }
-  @media (max-width: 720px) { .rtgrid { grid-template-columns: 1fr; } }
-  #rtLog { display:flex; flex-direction:column; gap:8px; min-height:220px; }
-  #rtLog .line { padding:8px 12px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
-  #rtLog .line.user { align-self:flex-end; background:var(--accent); color:#fff; border-color:var(--accent); }
-  #rtLog .line.dropped { opacity:.55; text-decoration:line-through; }
-  #rtLog .line.esc { border-color:var(--warn); }
-  aside h4 { margin:0 0 6px; font-size:13px; }
-  aside .cites { margin-bottom:14px; }
+  html, body { height:100%; }
+  body { margin:0; font:15px/1.55 "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+  button, select, input, textarea { font:inherit; color:inherit; }
+  a { color:var(--brand); }
+
+  /* ---------- top bar ---------- */
+  .topbar { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .bot, .msg.user { scroll-margin-bottom:150px; scroll-margin-top:140px; }
+  .topbar .row { max-width:1180px; margin:0 auto; padding:10px 24px; display:flex; align-items:center; gap:16px; }
+  .brand { display:flex; align-items:center; gap:14px; margin-right:auto; min-width:0; }
+  .brand img { height:40px; width:auto; display:block; }
+  .brand .mark { width:40px; height:40px; border-radius:10px; background:var(--brand); color:#fff; display:grid; place-items:center; font-weight:700; }
+  .brand .divider { width:1px; height:30px; background:var(--line); }
+  .brand .titles { min-width:0; }
+  .brand .name { font-size:17px; font-weight:650; letter-spacing:-.01em; white-space:nowrap; display:flex; align-items:center; gap:10px; }
+  .brand .sub { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; letter-spacing:.02em; text-transform:uppercase;
+          padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--muted); border:1px solid var(--line); }
+  .user { display:flex; align-items:center; gap:10px; }
+  .avatar { width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:600; flex:none; }
+  .user select { border:1px solid var(--line); border-radius:8px; padding:6px 28px 6px 10px; background:var(--card); cursor:pointer; max-width:230px; }
+  .switch { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer; user-select:none; white-space:nowrap; }
+  .switch input { appearance:none; width:32px; height:18px; border-radius:999px; background:#cfcfcf; position:relative; cursor:pointer; transition:.15s; margin:0; }
+  .switch input::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:.15s; }
+  .switch input:checked { background:var(--brand); }
+  .switch input:checked::after { left:16px; }
+
+  nav.tabs { max-width:1180px; margin:0 auto; padding:0 24px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+  nav.tabs button { border:0; background:none; padding:12px 14px 11px; cursor:pointer; color:var(--muted); font-weight:550;
+                    border-bottom:3px solid transparent; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  nav.tabs button:hover { color:var(--ink); }
+  nav.tabs button[aria-selected=true] { color:var(--ink); border-bottom-color:var(--brand); }
+  nav.tabs svg { width:17px; height:17px; }
+
+  /* ---------- page ---------- */
+  main { flex:1; width:100%; max-width:920px; margin:0 auto; padding:28px 24px 0; display:flex; flex-direction:column; }
+  .intro h2 { margin:0 0 4px; font-size:22px; letter-spacing:-.01em; }
+  .intro p { margin:0; color:var(--muted); }
+  .intro { margin-bottom:20px; }
+
+  .welcome { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px; box-shadow:var(--shadow); }
+  .welcome h3 { margin:0 0 14px; font-size:15px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:7px 14px; cursor:pointer; text-align:left; transition:.12s; }
+  .chip:hover { border-color:var(--brand); background:var(--card); }
+  .trust { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+  .trust div { display:flex; gap:10px; font-size:13px; color:var(--ink-2); }
+  .trust svg { width:20px; height:20px; flex:none; color:var(--brand); margin-top:1px; }
+  @media (max-width:720px) { .trust { grid-template-columns:1fr; } .brand .sub, .brand .divider, .brand .pill, .switch { display:none; }
+    .topbar .row { padding:10px 16px; gap:10px; } .brand img { height:32px; } .brand .name { font-size:15px; } .avatar { display:none; }
+    .user select { max-width:150px; font-size:13px; } nav.tabs { padding:0 8px; } nav.tabs button { padding:10px 10px 9px; }
+    main { padding:18px 16px 0; } .msg.user { max-width:90%; } .bot .ico { display:none; } }
+
+  #log { display:flex; flex-direction:column; gap:16px; }
+  .msg.user { align-self:flex-end; max-width:78%; background:var(--ink); color:#fff; padding:10px 16px; border-radius:16px 16px 4px 16px; white-space:pre-wrap; }
+  .bot { display:flex; gap:12px; align-items:flex-start; }
+  .bot .ico { width:32px; height:32px; border-radius:8px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; flex:none; overflow:hidden; }
+  .bot .ico img { width:24px; height:24px; }
+  .bot .ico .mk { color:var(--brand); font-weight:700; font-size:13px; }
+  .card { flex:1; min-width:0; background:var(--card); border:1px solid var(--line); border-radius:4px 16px 16px 16px; padding:16px 18px; box-shadow:var(--shadow); }
+  .answer { white-space:pre-wrap; }
+  sup.ref { display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 4px; margin-left:2px; border-radius:5px;
+            background:var(--soft); border:1px solid var(--line); font-size:10.5px; font-weight:650; color:var(--ink-2); vertical-align:2px; }
+  .sources { margin-top:14px; display:grid; gap:8px; }
+  .sources h4, .side h4 { margin:0 0 2px; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .src { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--soft); text-decoration:none; color:var(--ink); }
+  a.src:hover { border-color:var(--brand); background:var(--card); }
+  .src .n { width:22px; height:22px; border-radius:6px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; font-size:11px; font-weight:650; flex:none; }
+  .src .t { flex:1; min-width:0; }
+  .src .t b { display:block; font-weight:600; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .src .t span { font-size:12px; color:var(--muted); }
+  .src .open { font-size:12px; color:var(--brand); white-space:nowrap; font-weight:600; }
+  .foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; }
+  .badge.ok { background:var(--ok-bg); color:var(--ok); }
+  .badge.warn { background:var(--warn-bg); color:var(--warn); }
+  .badge.amber { background:var(--amber-bg); color:var(--amber); }
+  .badge.neutral { background:var(--soft); color:var(--ink-2); border:1px solid var(--line); }
+  .fb { margin-left:auto; display:flex; gap:6px; }
+  .fb button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:3px 9px; cursor:pointer; font-size:12.5px; color:var(--muted); }
+  .fb button:hover { border-color:var(--ink); color:var(--ink); }
+  .details { margin-top:10px; font-size:12px; color:var(--muted); background:var(--soft); border-radius:8px; padding:8px 10px; }
+  .details pre { margin:6px 0 0; white-space:pre-wrap; font-size:11.5px; }
+  body:not(.show-details) .details { display:none; }
+
+  .card.esc { border-left:4px solid var(--amber); }
+  .card.esc.p1 { border-left-color:var(--warn); background:linear-gradient(0deg, var(--card), var(--card)) padding-box; }
+  .esc-head { display:flex; align-items:center; gap:10px; margin-bottom:6px; font-weight:650; }
+  .esc-head svg { width:20px; height:20px; color:var(--amber); flex:none; }
+  .card.esc.p1 .esc-head svg { color:var(--warn); }
+
+  .typing { display:flex; gap:4px; padding:4px 0; }
+  .typing i { width:7px; height:7px; border-radius:50%; background:#b5b5b5; animation:blink 1.2s infinite both; }
+  .typing i:nth-child(2) { animation-delay:.2s; } .typing i:nth-child(3) { animation-delay:.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity:.3; transform:translateY(0); } 40% { opacity:1; transform:translateY(-3px); } }
+
+  /* ---------- composer ---------- */
+  .composer { position:sticky; bottom:0; padding:18px 0 14px; margin-top:auto; background:linear-gradient(to top, var(--bg) 75%, transparent); }
+  .composer form { display:flex; gap:10px; align-items:flex-end; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px 8px 8px 16px; box-shadow:var(--shadow); }
+  .composer form:focus-within { border-color:var(--ink-2); }
+  .composer textarea { flex:1; border:0; outline:none; resize:none; padding:8px 0; max-height:160px; background:transparent; }
+  .btn { border:0; border-radius:10px; background:var(--brand); color:#fff; font-weight:600; cursor:pointer; padding:9px 16px; display:inline-flex; align-items:center; gap:8px; }
+  .btn:hover { background:var(--brand-hover); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .btn.ghost:hover { border-color:var(--ink); background:var(--card); }
+  .btn svg { width:18px; height:18px; }
+  .iconbtn { width:40px; height:40px; padding:0; justify-content:center; }
+  .mic.on { background:var(--warn); animation:pulse 1.4s infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(180,35,24,.45); } 70% { box-shadow:0 0 0 12px rgba(180,35,24,0); } 100% { box-shadow:0 0 0 0 rgba(180,35,24,0); } }
+  .legal { text-align:center; font-size:11.5px; color:var(--muted); margin:10px 0 0; }
+
+  /* ---------- realtime ---------- */
+  .rt-hero { display:flex; align-items:center; gap:18px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); }
+  .rt-hero .btn { padding:12px 20px; }
+  .rt-hero .btn.on { background:var(--ink); }
+  .status { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .status::before { content:""; width:8px; height:8px; border-radius:50%; background:#c4c4c4; }
+  .status.live::before { background:#12b76a; box-shadow:0 0 0 3px rgba(18,183,106,.2); }
+  .rtgrid { display:grid; grid-template-columns:1fr 280px; gap:16px; margin-top:16px; }
+  @media (max-width:760px) { .rtgrid { grid-template-columns:1fr; } }
+  #rtLog { display:flex; flex-direction:column; gap:10px; min-height:200px; }
+  #rtLog .line { padding:10px 14px; border-radius:4px 14px 14px 14px; background:var(--card); border:1px solid var(--line); align-self:flex-start; max-width:90%; }
+  #rtLog .line.user { align-self:flex-end; background:var(--ink); color:#fff; border-color:var(--ink); border-radius:14px 14px 4px 14px; }
+  #rtLog .line.dropped { opacity:.5; text-decoration:line-through; }
+  #rtLog .line.esc { border-left:4px solid var(--warn); font-weight:600; }
+  #rtLog:empty::before { content:"The conversation will appear here."; color:var(--muted); font-size:13px; }
+  .side { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; align-self:start; display:grid; gap:8px; }
+  .side ol { margin:0 0 8px; padding-left:18px; font-size:13px; }
+  .side ol:empty::before { content:"–"; color:var(--muted); }
+
+  /* ---------- operations ---------- */
+  .ops-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  @media (max-width:640px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); }
+  .kpi .l { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:26px; font-weight:650; letter-spacing:-.02em; margin-top:2px; }
+  .kpi .s { font-size:12px; margin-top:2px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-top:16px; box-shadow:var(--shadow); }
+  .panel h3 { margin:0 0 12px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding:0 10px 8px 0; border-bottom:1px solid var(--line); }
+  td { padding:10px 10px 10px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  .bar { height:8px; border-radius:4px; background:var(--soft); overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:var(--brand); border-radius:4px; }
+  .empty { color:var(--muted); font-size:13.5px; padding:6px 0; }
+
+  footer { border-top:1px solid var(--line); background:var(--card); margin-top:24px; }
+  footer div { max-width:1180px; margin:0 auto; padding:12px 24px; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between; }
 </style>
 </head>
 <body>
-<header>
-  <h1>AI Field Force Assistant</h1>
-  <nav role="tablist">
-    <button role="tab" data-tab="web" aria-selected="true">Technician</button>
-    <button role="tab" data-tab="voice" aria-selected="false">Voice</button>
-    <button role="tab" data-tab="rt" aria-selected="false">Realtime</button>
-    <button role="tab" data-tab="customer" aria-selected="false">Customer</button>
-    <button role="tab" data-tab="ops" aria-selected="false">Ops</button>
+<header class="topbar">
+  <div class="row">
+    <div class="brand">
+      <img id="logo" alt="" hidden>
+      <div class="mark" id="mark" hidden>AI</div>
+      <div class="divider" id="divider" hidden></div>
+      <div class="titles">
+        <div class="name"><span id="product">Field Assistant</span><span class="pill" title="Built on public documents for evaluation">Prototype</span></div>
+        <div class="sub" id="tagline">&nbsp;</div>
+      </div>
+    </div>
+    <label class="switch" title="Show grounding scores, retrieval scores and agent traces"><input type="checkbox" id="detailsToggle"><span>Technical details</span></label>
+    <div class="user">
+      <div class="avatar" id="avatar">AS</div>
+      <select id="role" aria-label="Signed in as">
+        <option value="mock:asha:technician">Asha · Service technician</option>
+        <option value="mock:ravi:supervisor">Ravi · Service supervisor</option>
+        <option value="mock:cust42:customer">Jordan · Fleet customer</option>
+      </select>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="web" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Technician</button>
+    <button role="tab" data-tab="voice" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>Hands-free</button>
+    <button role="tab" data-tab="rt" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/></svg>Live conversation</button>
+    <button role="tab" data-tab="customer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Customer support</button>
+    <button role="tab" data-tab="ops" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Operations</button>
   </nav>
-  <label>Signed in as
-    <select id="role">
-      <option value="mock:asha:technician">Asha (technician)</option>
-      <option value="mock:ravi:supervisor">Ravi (supervisor)</option>
-      <option value="mock:cust42:customer">Customer</option>
-    </select>
-  </label>
 </header>
+
 <main>
-  <p class="hint" id="disclaimer"></p>
-  <p class="hint" id="hint"></p>
-  <div id="log"></div>
-  <form id="form">
-    <button type="button" class="send mic" id="mic" title="Hold a conversation by voice" hidden>🎤</button>
-    <textarea id="q" placeholder="Ask a question…" rows="1"></textarea>
-    <button class="send" type="submit">Ask</button>
-  </form>
+  <section class="intro"><h2 id="introTitle"></h2><p id="introText"></p></section>
+
+  <!-- chat tabs: technician, hands-free, customer -->
+  <section id="chat">
+    <div class="welcome" id="welcome">
+      <h3>Try asking</h3>
+      <div class="chips" id="chips"></div>
+      <div class="trust">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span>Every answer cites the source document and page, and is checked against it.</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><span>Safety issues are never answered by the assistant. They go straight to a person.</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Answers only use documents your role is allowed to see.</span></div>
+      </div>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <!-- live conversation (GPT-4o Realtime) -->
   <section id="rt" hidden>
-    <div class="rtbar">
-      <button class="send" id="rtStart" type="button">Start conversation</button>
-      <span id="rtStatus" class="meta">Not connected</span>
+    <div class="rt-hero">
+      <button class="btn" id="rtStart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg><span>Start conversation</span></button>
+      <div><span id="rtStatus" class="status">Not connected</span><div class="sub" style="font-size:12px;color:var(--muted)" id="rtNote">Speak naturally. You can interrupt the assistant at any time.</div></div>
     </div>
     <div class="rtgrid">
       <div id="rtLog" aria-live="polite"></div>
-      <aside>
-        <h4>Sources for the last answer</h4><ol id="rtSources" class="cites"></ol>
-        <h4>Quality</h4><div id="rtQuality" class="meta">–</div>
+      <aside class="side">
+        <h4>Sources for the last answer</h4><ol id="rtSources"></ol>
+        <h4>Quality</h4><div id="rtQuality" style="font-size:13px;color:var(--muted)">–</div>
       </aside>
     </div>
-    <form id="rtForm"><textarea id="rtText" rows="1" placeholder="Or type to the realtime session…"></textarea><button class="send" type="submit">Send</button></form>
   </section>
-  <div id="ops" hidden>
-    <p><button class="send" id="refresh" style="padding:8px 16px">Refresh</button></p>
-    <h3>Metrics</h3><pre id="metrics"></pre>
-    <h3>Escalation tickets</h3><pre id="tickets"></pre>
+
+  <!-- operations -->
+  <section id="ops" hidden>
+    <div class="ops-head"><span class="status live" id="opsUpdated">Live</span><button class="btn ghost" id="refresh" type="button">Refresh</button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h3>Performance by channel</h3><div id="channels"></div></div>
+    <div class="panel"><h3>Escalations by reason</h3><div id="escalations"></div></div>
+    <div class="panel"><h3>Hand-off queue</h3><div id="tickets"></div></div>
+  </section>
+
+  <div class="composer" id="composer">
+    <form id="form">
+      <textarea id="q" rows="1" placeholder="Ask a question…" aria-label="Your question"></textarea>
+      <button type="button" class="btn iconbtn mic" id="mic" title="Speak your question" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></button>
+      <button class="btn iconbtn" type="submit" id="send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+    </form>
+    <p class="legal" id="legal"></p>
   </div>
 </main>
-<script>
-const HINTS = {
-  web: "Release 1 · secure web assistant.",
-  voice: "Release 2 · voice-first. Tap 🎤 and speak (Chrome/Edge), or type. Answers are short, spoken aloud, and citations stay on screen.",
-  rt: "Release 2+ · realtime speech-to-speech (GPT-4o Realtime). Start the conversation and just talk; interrupt it any time. Retrieval runs on the server as a tool, so answers stay grounded and role-filtered. In mock mode your speech is transcribed by the browser and the reply is read aloud.",
-  customer: "Release 3 · customer self-service (document, video and web agents). Sign in as Customer.",
-  ops: "Supervisor view: latency vs budget, self-resolution, cache hit rate, escalations. Sign in as supervisor."
-};
-let PROFILE = { examples: {} };
-function hintFor(t) {
-  const ex = (PROFILE.examples || {})[t === "rt" ? "voice" : t] || [];
-  return HINTS[t] + (ex.length ? " Try: " + ex.map(q => "“" + q + "”").join(", ") + "." : "");
-}
-fetch("/v1/profile").then(r => r.json()).then(p => {
-  PROFILE = p; document.title = p.app_title; $("header h1").textContent = p.app_title;
-  $("#disclaimer").textContent = p.disclaimer || ""; $("#hint").textContent = hintFor(tab);
-}).catch(() => {});
-const ENDPOINT = { web: "/v1/chat", voice: "/v1/voice", customer: "/v1/support" };
-let tab = "web", sessions = {};
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-const logs = {};
+<footer><div><span id="disclaimer"></span><span id="prepared"></span></div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICON = {
+  doc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+  person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+};
+const TABS = {
+  web: { title: "Technician assistant", text: "Ask about fault codes and warning lamps, maintenance intervals, procedures and specifications. Every answer cites the source document and page.", endpoint: "/v1/chat", ex: "web", placeholder: "Ask about a fault, an interval or a procedure…" },
+  voice: { title: "Hands-free assistant", text: "Tap the microphone and ask out loud. Answers are short and read aloud, and the sources stay on screen.", endpoint: "/v1/voice", ex: "voice", placeholder: "Tap the microphone, or type…" },
+  rt: { title: "Live conversation", text: "Talk with the assistant the way you would with a colleague, and interrupt it at any time. It looks up the documentation while you talk, so spoken answers stay sourced and only use documents your role may see.", ex: "voice" },
+  customer: { title: "Customer support", text: "Self-service for drivers and fleet owners. Specialist agents search the manuals, how-to videos and service notices, and anything they can't answer goes to customer care.", endpoint: "/v1/support", ex: "customer", placeholder: "How can we help with your engine?" },
+  ops: { title: "Operations", text: "Response times against target, how many questions were resolved without a person, cache efficiency and the hand-off queue." },
+};
+const REASONS = {
+  safety_critical: ["Safety alert: connected to emergency support", "Emergency"],
+  user_requested: ["Handed over to a person", "Supervisor"],
+  policy_topic: ["Passed to customer care", "Customer care"],
+  repeated_failure: ["Escalated to a specialist", "Tier 2"],
+  not_in_knowledge_base: ["Not covered by the documentation", "Specialist review"],
+  low_grounding: ["A specialist will confirm this answer", "Specialist review"],
+};
+const ROUTES = { emergency: "Emergency", supervisor: "Supervisor", tier2: "Tier 2 specialist", customer_care: "Customer care" };
+const AGENTS = { document_agent: "Manuals agent", video_agent: "Video agent", web_agent: "Service notices agent", human: "Customer care" };
+
+let PROFILE = { examples: {}, brand: {} }, tab = "web";
+const sessions = {}, logs = {};
+
+// ---------------- branding ----------------
+function applyBrand(p) {
+  PROFILE = p; const b = p.brand || {};
+  document.title = p.app_title || "Field Assistant";
+  if (b.primary) document.documentElement.style.setProperty("--brand", b.primary);
+  if (b.primary_hover) document.documentElement.style.setProperty("--brand-hover", b.primary_hover);
+  $("#product").textContent = b.product || p.app_title || "Field Assistant";
+  $("#tagline").textContent = b.tagline || "";
+  if (b.logo) {
+    const src = "/brand/" + encodeURIComponent(b.logo);
+    $("#logo").src = src; $("#logo").alt = b.company || ""; $("#logo").hidden = false; $("#divider").hidden = false;
+    $("#favicon").href = src;
+  } else {
+    $("#mark").textContent = (b.company || "AI").slice(0, 2).toUpperCase(); $("#mark").hidden = false;
+  }
+  $("#disclaimer").textContent = p.disclaimer || "";
+  $("#prepared").textContent = b.prepared_for || "";
+  $("#legal").textContent = "Answers come only from the approved documentation. Check critical values against the equipment manual.";
+  renderIntro();
+}
+function botIcon() {
+  const b = PROFILE.brand || {};
+  return b.logo ? `<img src="/brand/${encodeURIComponent(b.logo)}" alt="">` : `<span class="mk">${esc((b.company || "AI").slice(0, 2).toUpperCase())}</span>`;
+}
+
+// ---------------- tabs ----------------
+function renderIntro() {
+  const t = TABS[tab];
+  $("#introTitle").textContent = t.title; $("#introText").textContent = t.text;
+  const ex = t.ex ? (PROFILE.examples || {})[t.ex] || [] : [];
+  $("#chips").innerHTML = ex.map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("");
+  $("#welcome").hidden = !ex.length || $("#log").children.length > 0;
+  if (t.placeholder) $("#q").placeholder = t.placeholder;
+}
 function setTab(t) {
-  logs[tab] = $("#log").innerHTML;  // each tab keeps its own conversation
+  logs[tab] = $("#log").innerHTML;
   $("#log").innerHTML = logs[t] || "";
   tab = t;
-  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
-  $("#hint").textContent = hintFor(t);
-  $("#form").hidden = t === "ops" || t === "rt"; $("#log").hidden = t === "ops" || t === "rt"; $("#ops").hidden = t !== "ops";
-  $("#rt").hidden = t !== "rt";
-  $("#mic").hidden = t !== "voice";
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  const chat = ["web", "voice", "customer"].includes(t);
+  $("#chat").hidden = !chat; $("#rt").hidden = t !== "rt"; $("#ops").hidden = t !== "ops";
+  $("#composer").hidden = t === "ops"; $("#mic").hidden = t !== "voice";
   if (t === "customer") $("#role").value = "mock:cust42:customer";
   else if (t === "ops") $("#role").value = "mock:ravi:supervisor";
   else if ($("#role").value.endsWith("customer")) $("#role").value = "mock:asha:technician";
+  updateAvatar(); renderIntro();
   if (t === "ops") loadOps();
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+function updateAvatar() { const name = $("#role").selectedOptions[0].text.split(" · ")[0]; $("#avatar").textContent = name.slice(0, 2).toUpperCase(); }
+$("#role").onchange = updateAvatar;
 
-function add(html, cls) { const d = document.createElement("div"); d.className = "msg " + (cls||""); d.innerHTML = html; $("#log").appendChild(d); d.scrollIntoView({behavior:"smooth", block:"end"}); return d; }
+$("#detailsToggle").checked = localStorage.getItem("ff.details") === "1";
+document.body.classList.toggle("show-details", $("#detailsToggle").checked);
+$("#detailsToggle").onchange = e => { localStorage.setItem("ff.details", e.target.checked ? "1" : "0"); document.body.classList.toggle("show-details", e.target.checked); };
+
+// ---------------- chat ----------------
+function addUser(text) { const d = document.createElement("div"); d.className = "msg user"; d.textContent = text; $("#log").appendChild(d); $("#welcome").hidden = true; d.scrollIntoView({ behavior: "smooth", block: "end" }); }
+function addBot(html, cls = "") {
+  const d = document.createElement("div"); d.className = "bot";
+  d.innerHTML = `<div class="ico">${botIcon()}</div><div class="card ${cls}">${html}</div>`;
+  $("#log").appendChild(d); d.scrollIntoView({ behavior: "smooth", block: "end" }); return d;
+}
 
 async function api(path, body) {
   const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + $("#role").value }, body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json();
+  const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.detail || r.statusText);
   return j;
 }
+function speak(text) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.rate = 1.0; speechSynthesis.speak(u);
+function splitLabel(label) { const [title, ...rest] = String(label).split(" > "); return { title, where: rest.join(" › ") }; }
+function sourceHref(c) {
+  if (!c.url || !/^https?:/.test(c.url)) return "";
+  const page = /Page (\d+)/.exec(c.label || ""); const pdf = /\.pdf($|\?)/i.test(c.url);
+  return c.url + (pdf && page ? "#page=" + page[1] : "");
 }
+function sourcesHtml(cites) {
+  if (!cites || !cites.length) return "";
+  return `<div class="sources"><h4>Sources</h4>${cites.map(c => {
+    const { title, where } = splitLabel(c.label), href = sourceHref(c);
+    const kind = c.media === "video" ? "Video" : c.media === "web" ? "Service notice" : "Document";
+    const inner = `<span class="n">${c.n}</span><span class="t"><b>${esc(title)}</b><span>${esc(kind)}${where ? " · " + esc(where) : ""}${c.timestamp ? " · " + esc(c.timestamp) : ""}</span></span>${href ? '<span class="open">Open ↗</span>' : ""}`;
+    return href ? `<a class="src" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="src">${inner}</div>`;
+  }).join("")}</div>`;
+}
+const answerHtml = text => esc(text).replace(/\s*\[(\d+)\]/g, '<sup class="ref">$1</sup>');
+const secs = ms => ms === undefined ? "" : ms < 1000 ? `${Math.max(ms, 1).toFixed(0)} ms` : `${(ms / 1000).toFixed(1)} s`;
 
 async function ask(q) {
-  add(esc(q), "user");
+  addUser(q);
+  const wait = addBot('<div class="typing"><i></i><i></i><i></i></div>');
   const body = tab === "voice" ? { text: q, session_id: sessions[tab] } : { question: q, session_id: sessions[tab] };
+  const askedOn = tab;
   try {
-    const r = await api(ENDPOINT[tab], body);
-    sessions[tab] = r.session_id;
-    const e = r.escalation;
-    const cites = (r.citations||[]).map(c => `<li>${esc(c.label)} <span class="tag">${c.media}</span>${c.url && c.url.startsWith("http") ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">open</a>` : ""}</li>`).join("");
-    const lat = r.latency_ms || {};
-    const meta = [
-      e ? `<span class="tag warn">Escalated: ${esc(e.reason)} → ${esc(e.route)} (${esc(r.ticket_id)})</span>` : `<span class="tag ok">Answered${r.resolved_by ? " by " + esc(r.resolved_by) : ""}</span>`,
-      r.cached ? "cache hit" : "",
-      r.quality ? `grounding ${r.quality.grounding} · retrieval ${r.quality.retrieval_top_score}` : "",
-      r.confidence !== undefined && !e ? `confidence ${r.confidence}` : "",
-      `${lat.total} ms`
-    ].filter(Boolean).join(" · ");
-    const trace = r.trace ? `<details><summary>agent trace</summary><pre>${esc(JSON.stringify(r.trace, null, 1))}</pre></details>` : "";
-    add(`${esc(r.answer)}${cites ? `<ol class="cites">${cites}</ol>` : ""}<div class="meta">${meta}</div>${trace}
-      <div class="meta"><a href="#" data-fb="1">👍 helpful</a><a href="#" data-fb="0">👎 not helpful</a></div>`, e ? "esc" : "");
-    if (tab === "voice") speak(r.speak || r.answer);
-  } catch (err) { add("Error: " + esc(err.message), "esc"); }
+    const r = await api(TABS[askedOn].endpoint, body);
+    wait.remove(); sessions[askedOn] = r.session_id;
+    const e = r.escalation, lat = (r.latency_ms || {}).total;
+    const details = `<div class="details">${[
+      r.quality ? `grounding ${r.quality.grounding} · top retrieval score ${r.quality.retrieval_top_score}` : "",
+      r.confidence !== undefined ? `agent confidence ${r.confidence}` : "", r.cached ? "served from cache" : "",
+      r.model ? `model ${esc(r.model)}` : "", lat !== undefined ? `total ${lat} ms` : ""].filter(Boolean).join(" · ")}
+      ${r.trace ? `<pre>${esc(JSON.stringify(r.trace, null, 1))}</pre>` : ""}</div>`;
+    if (e) {
+      const [head, team] = REASONS[e.reason] || ["Handed over to a person", ROUTES[e.route] || e.route];
+      addBot(`<div class="esc-head">${e.priority === "p1" ? ICON.alert : ICON.person}${esc(head)}</div>
+        <div class="answer">${answerHtml(r.answer)}</div>
+        <div class="foot"><span class="badge ${e.priority === "p1" ? "warn" : "amber"}">${e.priority === "p1" ? "Priority 1" : e.priority === "high" ? "High priority" : "Queued"}</span>
+        <span>Ticket <b>${esc(r.ticket_id)}</b> · ${esc(ROUTES[e.route] || team)}</span><span>The full conversation was passed on.</span></div>${details}`, "esc " + (e.priority || ""));
+    } else {
+      const verified = !r.quality || r.quality.grounding >= 0.6;
+      addBot(`<div class="answer">${answerHtml(r.answer)}</div>${sourcesHtml(r.citations)}
+        <div class="foot">${verified ? '<span class="badge ok">✓ Checked against sources</span>' : '<span class="badge amber">Partially supported</span>'}
+        ${r.resolved_by ? `<span class="badge neutral">${esc(AGENTS[r.resolved_by] || r.resolved_by)}</span>` : ""}
+        ${lat !== undefined ? `<span>Answered in ${secs(lat)}</span>` : ""}
+        <span class="fb"><button type="button" data-fb="1">👍 Helpful</button><button type="button" data-fb="0">👎 Not helpful</button></span></div>${details}`);
+    }
+    if (askedOn === "voice") speak(r.speak || r.answer);
+  } catch (err) {
+    wait.remove();
+    addBot(`<div class="esc-head">${ICON.alert}Something went wrong</div><div class="answer">${esc(err.message)}</div>`, "esc");
+  }
 }
 
 $("#log").addEventListener("click", async ev => {
-  const fb = ev.target.dataset.fb; if (fb === undefined) return; ev.preventDefault();
-  await api("/v1/feedback", { session_id: sessions[tab] || "n/a", helpful: fb === "1" });
-  ev.target.parentElement.textContent = "Thanks for the feedback";
+  const fb = ev.target.closest("[data-fb]"); if (!fb) return;
+  const box = fb.parentElement; box.textContent = "Thanks for the feedback";
+  try { await api("/v1/feedback", { session_id: sessions[tab] || "n/a", helpful: fb.dataset.fb === "1" }); } catch (_) {}
 });
+$("#chips").addEventListener("click", ev => { const c = ev.target.closest(".chip"); if (c) send(c.textContent); });
 
-$("#form").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (q) { $("#q").value = ""; ask(q); } };
+function send(text) {
+  if (tab === "rt") return rtSay(text);
+  return ask(text);
+}
+$("#form").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (!q) return; $("#q").value = ""; autoGrow(); send(q); };
+function autoGrow() { const t = $("#q"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+$("#q").addEventListener("input", autoGrow);
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form").requestSubmit(); } });
 
-// Browser speech recognition for the voice tab (server STT via Azure Speech is also supported by /v1/voice)
+// browser speech recognition for the hands-free tab (server STT via Azure Speech is also supported by /v1/voice)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 $("#mic").onclick = () => {
-  if (!SR) { alert("Speech recognition is not available in this browser. Type instead, or use Chrome/Edge."); return; }
+  if (!SR) { addBot('<div class="answer">Speech recognition is not available in this browser. Use Chrome or Edge, or type your question.</div>'); return; }
   if (rec) { rec.stop(); return; }
   rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
   $("#mic").classList.add("on");
@@ -194,22 +434,44 @@ $("#mic").onclick = () => {
   rec.start();
 };
 
+// ---------------- operations ----------------
+const pct = v => v === null || v === undefined ? "–" : Math.round(v * 100) + "%";
 async function loadOps() {
-  try { $("#metrics").textContent = JSON.stringify(await api("/v1/metrics"), null, 2);
-        $("#tickets").textContent = JSON.stringify(await api("/v1/tickets"), null, 2); }
-  catch (err) { $("#metrics").textContent = err.message; $("#tickets").textContent = ""; }
+  try {
+    const [m, t] = await Promise.all([api("/v1/metrics"), api("/v1/tickets")]);
+    const ch = Object.entries(m.channels || {});
+    const total = ch.reduce((a, [, c]) => a + c.requests, 0);
+    const resolved = total ? ch.reduce((a, [, c]) => a + c.self_resolved_rate * c.requests, 0) / total : null;
+    const worst = ch.reduce((a, [, c]) => Math.max(a, c.latency_p95_ms || 0), 0);
+    const allOk = ch.every(([, c]) => c.within_budget);
+    const escs = Object.values(m.escalations || {}).reduce((a, b) => a + b, 0);
+    $("#kpis").innerHTML = [
+      ["Questions", total, ""],
+      ["Resolved without a person", pct(resolved), "Target 60%+"],
+      ["Slowest p95 response", total ? secs(worst) : "–", total ? (allOk ? '<span style="color:var(--ok)">Within target</span>' : '<span style="color:var(--warn)">Over target</span>') : ""],
+      ["Cache hit rate", pct((m.cache || {}).hit_rate), ""],
+      ["Hand-offs", escs, `${m.open_tickets || 0} open`],
+      ["Rated helpful", pct(m.helpful_rate), ""],
+    ].map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+    const NAMES = { web: "Technician", voice: "Hands-free", customer: "Customer support", realtime: "Live conversation" };
+    $("#channels").innerHTML = ch.length ? `<table><tr><th>Channel</th><th>Questions</th><th>Resolved</th><th>p50</th><th>p95</th><th>Target</th></tr>${ch.map(([k, c]) => `<tr><td>${NAMES[k] || esc(k)}</td><td>${c.requests}</td><td>${pct(c.self_resolved_rate)}</td><td>${secs(c.latency_p50_ms)}</td><td>${secs(c.latency_p95_ms)}</td><td>${c.within_budget ? '<span class="badge ok">✓ ' + secs(c.latency_budget_ms) + "</span>" : '<span class="badge warn">' + secs(c.latency_budget_ms) + "</span>"}</td></tr>`).join("")}</table>` : '<div class="empty">No questions yet. Ask something on another tab, then come back.</div>';
+    const er = Object.entries(m.escalations || {}).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...er.map(e => e[1]));
+    $("#escalations").innerHTML = er.length ? `<table>${er.map(([k, n]) => { const [c, r] = k.split(":"); return `<tr><td style="width:45%">${esc((REASONS[r] || [r])[0])}<div style="font-size:12px;color:var(--muted)">${NAMES[c] || esc(c)}</div></td><td><div class="bar"><i style="width:${n / max * 100}%"></i></div></td><td style="width:40px;text-align:right">${n}</td></tr>`; }).join("")}</table>` : '<div class="empty">No hand-offs.</div>';
+    $("#tickets").innerHTML = t.length ? `<table><tr><th>Ticket</th><th>Priority</th><th>Question</th><th>Reason</th><th>Team</th><th>Raised</th></tr>${t.slice().reverse().map(x => `<tr><td><b>${esc(x.id)}</b></td><td><span class="badge ${x.priority === "p1" ? "warn" : x.priority === "high" ? "amber" : "neutral"}">${x.priority === "p1" ? "P1" : esc(x.priority)}</span></td><td>${esc(x.question)}</td><td>${esc((REASONS[x.reason] || [x.reason])[0])}</td><td>${esc(ROUTES[x.route] || x.route)}</td><td style="white-space:nowrap">${new Date(x.created * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td></tr>`).join("")}</table>` : '<div class="empty">The queue is empty.</div>';
+    $("#opsUpdated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch (err) { $("#kpis").innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
 }
 $("#refresh").onclick = loadOps;
 
-// ===================== Realtime speech-to-speech (/v1/realtime) =====================
+// ===================== Live conversation: realtime speech-to-speech (/v1/realtime) =====================
 const RT = { ws: null, mode: null, audioOut: false, ctx: null, mic: null, node: null, rec: null,
              dropping: false, playHead: 0, sources: [], playingItem: null, itemStart: 0, lines: {} };
 const WORKLET = `class Cap extends AudioWorkletProcessor { process(i){ if(i[0][0]) this.port.postMessage(i[0][0].slice(0)); return true; } }
 registerProcessor("cap", Cap);`;
 
 function rtLine(text, cls, id) {
-  const d = document.createElement("div"); d.className = "line " + (cls||""); d.textContent = text;
-  $("#rtLog").appendChild(d); d.scrollIntoView({block:"end"}); if (id) RT.lines[id] = d; return d;
+  const d = document.createElement("div"); d.className = "line " + (cls || ""); d.textContent = text;
+  $("#rtLog").appendChild(d); d.scrollIntoView({ block: "end" }); if (id) RT.lines[id] = d; return d;
 }
 function rtSend(ev) { if (RT.ws && RT.ws.readyState === 1) RT.ws.send(JSON.stringify(ev)); }
 function b64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
@@ -226,7 +488,7 @@ function stopPlayback(sendTruncate) {
 
 function playPcm16(base64, itemId) {
   const bin = atob(base64), n = bin.length >> 1, f = new Float32Array(n);
-  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8); if (v >= 0x8000) v -= 0x10000; f[i] = v / 0x8000; }
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 0x8000) v -= 0x10000; f[i] = v / 0x8000; }
   const buf = RT.ctx.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
   const src = RT.ctx.createBufferSource(); src.buffer = buf; src.connect(RT.ctx.destination);
   const at = Math.max(RT.ctx.currentTime + 0.02, RT.playHead);
@@ -239,24 +501,27 @@ function onRtEvent(ev) {
   switch (ev.type) {
     case "fieldforce.session":
       RT.mode = ev.mode; RT.audioOut = ev.audio_out;
-      $("#rtStatus").textContent = `Connected (${ev.mode === "azure" ? "GPT-4o Realtime" : "mock model"}) as ${ev.user}`;
+      $("#rtStatus").textContent = "Live · listening"; $("#rtStatus").classList.add("live");
+      $("#rtNote").textContent = ev.mode === "azure" ? "GPT-4o Realtime. Speak naturally and interrupt at any time."
+        : "Demo mode: your browser transcribes speech and reads replies aloud. Connect Azure for GPT-4o voice.";
       startMic(); break;
-    case "input_audio_buffer.speech_started":  // barge-in: the technician started talking
+    case "input_audio_buffer.speech_started":  // barge-in: the user started talking
       stopPlayback(true); break;
     case "conversation.item.input_audio_transcription.completed":
       if (ev.transcript && RT.mode === "azure") rtLine(ev.transcript, "user"); break;
     case "fieldforce.sources":
-      $("#rtSources").innerHTML = ev.citations.map(c => `<li>${esc(c.label)} <span class="tag">${c.media}</span></li>`).join(""); break;
+      $("#rtSources").innerHTML = ev.citations.filter((c, i, a) => a.findIndex(x => x.label === c.label) === i).map(c => { const { title, where } = splitLabel(c.label), href = sourceHref(c);
+        return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(title)}</a>` : esc(title)}${where ? ` <span style="color:var(--muted)">· ${esc(where)}</span>` : ""}</li>`; }).join(""); break;
     case "fieldforce.latency":
-      $("#rtQuality").dataset.lat = `first output ${ev.first_output_ms} ms (budget ${ev.budget_ms})`; renderQuality(); break;
+      $("#rtQuality").dataset.lat = `First words in ${secs(ev.first_output_ms)} (target ${secs(ev.budget_ms)})`; renderQuality(); break;
     case "fieldforce.grounding":
-      $("#rtQuality").dataset.g = `grounding ${ev.score}${ev.passed ? "" : " ⚠ below bar"}`; renderQuality(); break;
+      $("#rtQuality").dataset.g = ev.passed ? "✓ Checked against sources" : "⚠ Not fully supported by sources"; renderQuality(); break;
     case "fieldforce.escalation":
       if (ev.reason === "safety_critical" || ev.reason === "user_requested" || ev.reason === "repeated_failure") {
         RT.dropping = true; stopPlayback(false);  // drop whatever the model was saying
         $("#rtSources").innerHTML = ""; delete $("#rtQuality").dataset.g; renderQuality();
       }
-      rtLine(`Escalated: ${ev.reason} → ${ev.route} (${ev.ticket_id})`, "esc"); break;
+      rtLine(`${(REASONS[ev.reason] || ["Handed over to a person"])[0]} · ticket ${ev.ticket_id}`, "esc"); break;
     case "fieldforce.forced_response":
       RT.dropping = false; break;
     case "response.audio.delta": case "response.output_audio.delta":
@@ -296,7 +561,7 @@ async function startMic() {
   } else {
     // mock model: the browser transcribes, and the text travels the same audio-buffer path
     const SRx = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SRx) { rtLine("Browser speech recognition unavailable here; type below instead.", "esc"); return; }
+    if (!SRx) { $("#rtNote").textContent = "Speech recognition isn't available in this browser. Type below instead."; return; }
     RT.rec = new SRx(); RT.rec.lang = "en-US"; RT.rec.continuous = true;
     RT.rec.onspeechstart = () => stopPlayback(false);
     RT.rec.onresult = e => {
@@ -317,8 +582,8 @@ function rtStop() {
   if (RT.mic) { RT.mic.mediaStream.getTracks().forEach(t => t.stop()); RT.mic = null; }
   if (RT.ctx) { RT.ctx.close(); RT.ctx = null; }
   if (RT.ws) { const w = RT.ws; RT.ws = null; w.close(); }
-  $("#rtStart").textContent = "Start conversation"; $("#rtStart").classList.remove("on");
-  $("#rtStatus").textContent = "Not connected";
+  $("#rtStart span").textContent = "Start conversation"; $("#rtStart").classList.remove("on");
+  $("#rtStatus").textContent = "Not connected"; $("#rtStatus").classList.remove("live");
 }
 
 function rtConnect() {
@@ -328,21 +593,20 @@ function rtConnect() {
     ws.onmessage = m => onRtEvent(JSON.parse(m.data));
     ws.onclose = e => { if (e.code >= 4000) rtLine(`Disconnected: ${e.reason}`, "esc"); if (RT.ws === ws) rtStop(); };
     ws.onerror = reject;
-    $("#rtStart").textContent = "End conversation"; $("#rtStart").classList.add("on");
+    $("#rtStart span").textContent = "End conversation"; $("#rtStart").classList.add("on");
     $("#rtStatus").textContent = "Connecting…";
   });
 }
-
 $("#rtStart").onclick = () => RT.ws ? rtStop() : rtConnect();
-$("#rtForm").onsubmit = async e => {
-  e.preventDefault(); const text = $("#rtText").value.trim(); if (!text) return; $("#rtText").value = "";
+async function rtSay(text) {
   if (!RT.ws) await rtConnect();
   stopPlayback(true); RT.dropping = false; rtLine(text, "user");
   rtSend({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
   rtSend({ type: "response.create" });
-};
-$("#rtText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#rtForm").requestSubmit(); } });
+}
 
+// ---------------- start ----------------
+fetch("/v1/profile").then(r => r.json()).then(applyBrand).catch(() => renderIntro());
 setTab("web");
 </script>
 </body>
