@@ -6,6 +6,7 @@ A working prototype of a RAG-based field-force assistant for industrial equipmen
 |---|---|---|---|
 | 1 · Secure web assistant | Technicians and supervisors | `POST /v1/chat` | Grounded answers with citations, Microsoft Entra role-based access, escalation to a person |
 | 2 · Voice-first and offline | Technicians mid-job, sites with poor or no signal | `POST /v1/voice`, `GET /v1/offline/pack`, `POST /v1/offline/sync` | Speech in and out, short spoken answers, an on-device pack that works with no network, queued hand-offs |
+| 2+ · Realtime voice | Technicians mid-job | `WS /v1/realtime` | Live speech-to-speech with GPT-4o Realtime; you can interrupt it; retrieval runs on the server as a tool |
 | 3 · Customer self-service | End customers | `POST /v1/support` | Document, video and web agents handle Tier-1 questions and hand off to a person when they can't answer |
 | Ops | Supervisors | `GET /v1/metrics`, `GET /v1/tickets` | Latency against budget, self-resolution rate, cache hit rate, escalations |
 
@@ -19,7 +20,7 @@ python -m venv .venv
 .venv\Scripts\python -m uvicorn fieldforce.api:app --port 8000
 ```
 
-Open http://127.0.0.1:8000. Pick a role in the top-right corner. The **Voice** tab uses the browser's own speech recognition and speech output (Chrome or Edge), so you can talk to the assistant without Azure Speech.
+Open http://127.0.0.1:8000. Pick a role in the top-right corner. The **Voice** tab uses the browser's own speech recognition and speech output (Chrome or Edge), so you can talk to the assistant without Azure Speech. The **Realtime** tab holds a live, interruptible conversation.
 
 ```powershell
 .venv\Scripts\python -m pytest -q
@@ -54,7 +55,27 @@ question
 
 **Offline:** `/v1/offline/pack` returns a text-only pack limited to what the technician's role may see. On the device, `OfflineAssistant` runs the same hybrid search and extractive answers with no network, answers common questions instantly, and queues hand-offs in an outbox. `/v1/offline/sync` turns the outbox into tickets once the device is back in coverage.
 
-Not built yet: live speech-to-speech with streaming and interrupting (the GPT-4o Realtime API), and on-device speech recognition for offline use.
+Not built yet: on-device speech recognition for offline use.
+
+### Realtime voice: GPT-4o Realtime (`WS /v1/realtime`)
+A live, two-way conversation: the technician just talks, and can interrupt the assistant at any point.
+
+```
+browser mic --24 kHz PCM16--> /v1/realtime (relay) <--WebSocket--> Azure OpenAI Realtime (gpt-4o-realtime-preview)
+            <--audio-------                           search_knowledge_base / escalate_to_human run HERE
+```
+
+- **The relay sits between the browser and Azure.** The API key stays on the server, and Entra roles are checked when the session opens; customers are refused. The browser can't send `session.update` (to change instructions or tools) or tool results of its own.
+- **Retrieval runs as a tool on the server.** The model calls `search_knowledge_base`, and the relay runs the same role-filtered hybrid search as the other channels. The model sees only sources the technician may read. If nothing relevant is found, a ticket is opened and the model says it won't guess.
+- **Interrupting:** server voice-activity detection decides when a turn ends. When the technician starts talking, the browser stops playback and sends `conversation.item.truncate`, so the model knows how much was actually heard.
+- **Safety:** the same escalation rules run on every typed turn and every speech transcript.
+  - Typed safety phrases never reach the model.
+  - For speech, the model starts answering before the transcript arrives. So when the transcript trips a rule, the relay cancels the answer, the browser drops its audio, and the relay forces the safety hand-off message.
+- **Grounding:** each spoken answer is checked against the sources the tool returned that turn, and the score is shown on screen. Speech can't be taken back, so this flags a bad answer rather than blocking it.
+- **Latency:** time from the end of speech to the first audio is recorded as the `realtime` channel in `/v1/metrics`, against a 1 s budget.
+- **Mock mode** (`REALTIME_MODE=mock`): a stand-in model that speaks the same event protocol, so the relay and tests run offline. The browser transcribes your speech, and the reply is read aloud with the browser's speech synthesis.
+
+The relay targets the Realtime **preview** protocol (`2024-10-01-preview`). The browser also accepts the GA event names (`response.output_audio.*`). The Azure path has **not** been run against a live deployment.
 
 ### Multi-agent customer support (Release 3)
 `SupportOrchestrator`:
@@ -88,7 +109,8 @@ fieldforce/
   metrics.py        p50/p95 latency, self-resolution, cache hits, feedback
   rag/              text chunking, embeddings, hybrid retriever, LLM, grounding, semantic cache
   agents/           document / video / web specialists, orchestrator, AutoGen team
-  voice/            speech in/out, offline pack + on-device assistant
+  voice/            speech in/out, offline pack + on-device assistant,
+                    realtime.py (GPT-4o Realtime relay) + realtime_mock.py
 data/               sample KB for a fictional "Voltara HX" inverter (manuals, video transcripts, web pages)
 evals/              golden set + quality-bar runner
 scripts/            Azure AI Search index creation + upload
@@ -100,5 +122,6 @@ web/index.html      demo UI (technician, voice, customer, ops)
 2. Create an Azure AI Search service, run `python -m scripts.ingest_azure_search`, then set `SEARCH_MODE=azure`.
 3. Register an API app in Entra ID with the App Roles `technician`, `supervisor`, `customer` and `admin`, and assign users to them. Set `AUTH_MODE=azure`, `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID`.
 4. Create an Azure AI Speech resource and set `SPEECH_MODE=azure`.
+5. Deploy `gpt-4o-realtime-preview` (or `gpt-4o-mini-realtime-preview`) in AI Foundry and set `REALTIME_MODE=azure` and `AZURE_OPENAI_REALTIME_DEPLOYMENT`.
 
 The Azure code paths are written against the public REST APIs but have **not** been run against live resources. Check them in a dev subscription first.

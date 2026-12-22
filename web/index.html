@@ -8,6 +8,7 @@
   :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#2457d6; --warn:#b42318; --ok:#067647; }
   @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --muted:#98a2b3; --line:#2b3240; --accent:#7aa2ff; --warn:#ff8a80; --ok:#6ce9a6; } }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
   header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
   header h1 { font-size:17px; margin:0 auto 0 0; }
@@ -33,6 +34,18 @@
   .mic.on { background:var(--warn); }
   pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:12px; }
   details summary { cursor:pointer; color:var(--muted); font-size:12px; }
+  .rtbar { display:flex; gap:12px; align-items:center; }
+  .rtbar .send { padding:10px 18px; }
+  .rtbar .send.on { background:var(--warn); }
+  .rtgrid { display:grid; grid-template-columns: 1fr 260px; gap:16px; margin-top:14px; }
+  @media (max-width: 720px) { .rtgrid { grid-template-columns: 1fr; } }
+  #rtLog { display:flex; flex-direction:column; gap:8px; min-height:220px; }
+  #rtLog .line { padding:8px 12px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  #rtLog .line.user { align-self:flex-end; background:var(--accent); color:#fff; border-color:var(--accent); }
+  #rtLog .line.dropped { opacity:.55; text-decoration:line-through; }
+  #rtLog .line.esc { border-color:var(--warn); }
+  aside h4 { margin:0 0 6px; font-size:13px; }
+  aside .cites { margin-bottom:14px; }
 </style>
 </head>
 <body>
@@ -41,6 +54,7 @@
   <nav role="tablist">
     <button role="tab" data-tab="web" aria-selected="true">Technician</button>
     <button role="tab" data-tab="voice" aria-selected="false">Voice</button>
+    <button role="tab" data-tab="rt" aria-selected="false">Realtime</button>
     <button role="tab" data-tab="customer" aria-selected="false">Customer</button>
     <button role="tab" data-tab="ops" aria-selected="false">Ops</button>
   </nav>
@@ -60,6 +74,20 @@
     <textarea id="q" placeholder="Ask a question…" rows="1"></textarea>
     <button class="send" type="submit">Ask</button>
   </form>
+  <section id="rt" hidden>
+    <div class="rtbar">
+      <button class="send" id="rtStart" type="button">Start conversation</button>
+      <span id="rtStatus" class="meta">Not connected</span>
+    </div>
+    <div class="rtgrid">
+      <div id="rtLog" aria-live="polite"></div>
+      <aside>
+        <h4>Sources for the last answer</h4><ol id="rtSources" class="cites"></ol>
+        <h4>Quality</h4><div id="rtQuality" class="meta">–</div>
+      </aside>
+    </div>
+    <form id="rtForm"><textarea id="rtText" rows="1" placeholder="Or type to the realtime session…"></textarea><button class="send" type="submit">Send</button></form>
+  </section>
   <div id="ops" hidden>
     <p><button class="send" id="refresh" style="padding:8px 16px">Refresh</button></p>
     <h3>Metrics</h3><pre id="metrics"></pre>
@@ -69,6 +97,7 @@
 <script>
 const HINTS = {
   web: "Release 1 · secure web assistant. Try: “What does error E42 mean?”, “Lockout procedure before work”, “I can smell burning”.",
+  rt: "Release 2+ · realtime speech-to-speech (GPT-4o Realtime). Start the conversation and just talk; interrupt it any time. Retrieval runs on the server as a tool, so answers stay grounded and role-filtered. In mock mode your speech is transcribed by the browser and the reply is read aloud.",
   voice: "Release 2 · voice-first. Tap 🎤 and speak (Chrome/Edge), or type. Answers are short, spoken aloud, and citations stay on screen.",
   customer: "Release 3 · customer self-service (document, video and web agents). Sign in as Customer. Try: “Show me how to clean the air filter”, “Is there an outage?”, “I want a refund”.",
   ops: "Supervisor view: latency vs budget, self-resolution, cache hit rate, escalations. Sign in as supervisor."
@@ -85,7 +114,8 @@ function setTab(t) {
   tab = t;
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   $("#hint").textContent = HINTS[t];
-  $("#form").hidden = t === "ops"; $("#log").hidden = t === "ops"; $("#ops").hidden = t !== "ops";
+  $("#form").hidden = t === "ops" || t === "rt"; $("#log").hidden = t === "ops" || t === "rt"; $("#ops").hidden = t !== "ops";
+  $("#rt").hidden = t !== "rt";
   $("#mic").hidden = t !== "voice";
   if (t === "customer") $("#role").value = "mock:cust42:customer";
   else if (t === "ops") $("#role").value = "mock:ravi:supervisor";
@@ -160,6 +190,149 @@ async function loadOps() {
   catch (err) { $("#metrics").textContent = err.message; $("#tickets").textContent = ""; }
 }
 $("#refresh").onclick = loadOps;
+
+// ===================== Realtime speech-to-speech (/v1/realtime) =====================
+const RT = { ws: null, mode: null, audioOut: false, ctx: null, mic: null, node: null, rec: null,
+             dropping: false, playHead: 0, sources: [], playingItem: null, itemStart: 0, lines: {} };
+const WORKLET = `class Cap extends AudioWorkletProcessor { process(i){ if(i[0][0]) this.port.postMessage(i[0][0].slice(0)); return true; } }
+registerProcessor("cap", Cap);`;
+
+function rtLine(text, cls, id) {
+  const d = document.createElement("div"); d.className = "line " + (cls||""); d.textContent = text;
+  $("#rtLog").appendChild(d); d.scrollIntoView({block:"end"}); if (id) RT.lines[id] = d; return d;
+}
+function rtSend(ev) { if (RT.ws && RT.ws.readyState === 1) RT.ws.send(JSON.stringify(ev)); }
+function b64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+
+function stopPlayback(sendTruncate) {
+  if (sendTruncate && RT.playingItem && RT.ctx) {
+    const ms = Math.max(0, Math.round((RT.ctx.currentTime - RT.itemStart) * 1000));
+    rtSend({ type: "conversation.item.truncate", item_id: RT.playingItem, content_index: 0, audio_end_ms: ms });
+  }
+  RT.sources.forEach(s => { try { s.stop(); } catch (_) {} });
+  RT.sources = []; RT.playingItem = null; RT.playHead = 0;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+function playPcm16(base64, itemId) {
+  const bin = atob(base64), n = bin.length >> 1, f = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8); if (v >= 0x8000) v -= 0x10000; f[i] = v / 0x8000; }
+  const buf = RT.ctx.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
+  const src = RT.ctx.createBufferSource(); src.buffer = buf; src.connect(RT.ctx.destination);
+  const at = Math.max(RT.ctx.currentTime + 0.02, RT.playHead);
+  if (RT.playingItem !== itemId) { RT.playingItem = itemId; RT.itemStart = at; }
+  src.start(at); RT.playHead = at + buf.duration; RT.sources.push(src);
+  src.onended = () => { RT.sources = RT.sources.filter(x => x !== src); };
+}
+
+function onRtEvent(ev) {
+  switch (ev.type) {
+    case "fieldforce.session":
+      RT.mode = ev.mode; RT.audioOut = ev.audio_out;
+      $("#rtStatus").textContent = `Connected (${ev.mode === "azure" ? "GPT-4o Realtime" : "mock model"}) as ${ev.user}`;
+      startMic(); break;
+    case "input_audio_buffer.speech_started":  // barge-in: the technician started talking
+      stopPlayback(true); break;
+    case "conversation.item.input_audio_transcription.completed":
+      if (ev.transcript && RT.mode === "azure") rtLine(ev.transcript, "user"); break;
+    case "fieldforce.sources":
+      $("#rtSources").innerHTML = ev.citations.map(c => `<li>${esc(c.label)} <span class="tag">${c.media}</span></li>`).join(""); break;
+    case "fieldforce.latency":
+      $("#rtQuality").dataset.lat = `first output ${ev.first_output_ms} ms (budget ${ev.budget_ms})`; renderQuality(); break;
+    case "fieldforce.grounding":
+      $("#rtQuality").dataset.g = `grounding ${ev.score}${ev.passed ? "" : " ⚠ below bar"}`; renderQuality(); break;
+    case "fieldforce.escalation":
+      if (ev.reason === "safety_critical" || ev.reason === "user_requested" || ev.reason === "repeated_failure") {
+        RT.dropping = true; stopPlayback(false);  // drop whatever the model was saying
+        $("#rtSources").innerHTML = ""; delete $("#rtQuality").dataset.g; renderQuality();
+      }
+      rtLine(`Escalated: ${ev.reason} → ${ev.route} (${ev.ticket_id})`, "esc"); break;
+    case "fieldforce.forced_response":
+      RT.dropping = false; break;
+    case "response.audio.delta": case "response.output_audio.delta":
+      if (!RT.dropping && RT.audioOut) playPcm16(ev.delta, ev.item_id); break;
+    case "response.audio_transcript.delta": case "response.output_audio_transcript.delta": {
+      const l = RT.lines[ev.item_id] || rtLine("", "", ev.item_id);
+      l.textContent += ev.delta; if (RT.dropping) l.classList.add("dropped"); break; }
+    case "response.audio_transcript.done": case "response.output_audio_transcript.done": {
+      const l = RT.lines[ev.item_id] || rtLine(ev.transcript, "", ev.item_id);
+      l.textContent = ev.transcript;
+      if (RT.dropping) { l.classList.add("dropped"); l.title = "Cut off for the safety hand-off"; }
+      else if (!RT.audioOut && "speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(ev.transcript));
+      break; }
+    case "error":
+      rtLine("Error: " + (ev.error && ev.error.message || "unknown"), "esc"); break;
+  }
+}
+function renderQuality() { const d = $("#rtQuality").dataset; $("#rtQuality").textContent = [d.g, d.lat].filter(Boolean).join(" · ") || "–"; }
+
+async function startMic() {
+  if (RT.mode === "azure") {
+    // stream 24 kHz PCM16 to the relay; server VAD decides when a turn ends
+    RT.ctx = new AudioContext({ sampleRate: 24000 });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    await RT.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+    RT.mic = RT.ctx.createMediaStreamSource(stream); RT.node = new AudioWorkletNode(RT.ctx, "cap");
+    let pending = [];
+    RT.node.port.onmessage = e => {
+      pending.push(e.data);
+      if (pending.length >= 20) {  // ~100 ms per append
+        const len = pending.reduce((a, b) => a + b.length, 0), pcm = new Int16Array(len); let o = 0;
+        for (const ch of pending) for (let i = 0; i < ch.length; i++) { const v = Math.max(-1, Math.min(1, ch[i])); pcm[o++] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+        pending = []; rtSend({ type: "input_audio_buffer.append", audio: b64(new Uint8Array(pcm.buffer)) });
+      }
+    };
+    RT.mic.connect(RT.node);
+  } else {
+    // mock model: the browser transcribes, and the text travels the same audio-buffer path
+    const SRx = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SRx) { rtLine("Browser speech recognition unavailable here; type below instead.", "esc"); return; }
+    RT.rec = new SRx(); RT.rec.lang = "en-US"; RT.rec.continuous = true;
+    RT.rec.onspeechstart = () => stopPlayback(false);
+    RT.rec.onresult = e => {
+      const r = e.results[e.results.length - 1]; if (!r.isFinal) return;
+      const text = r[0].transcript.trim(); if (!text) return;
+      rtLine(text, "user");
+      rtSend({ type: "input_audio_buffer.append", audio: b64(new TextEncoder().encode(text)) });
+      rtSend({ type: "input_audio_buffer.commit" });
+    };
+    RT.rec.onend = () => { if (RT.ws) try { RT.rec.start(); } catch (_) {} };
+    try { RT.rec.start(); } catch (_) {}
+  }
+}
+
+function rtStop() {
+  stopPlayback(false);
+  if (RT.rec) { const r = RT.rec; RT.rec = null; r.onend = null; r.stop(); }
+  if (RT.mic) { RT.mic.mediaStream.getTracks().forEach(t => t.stop()); RT.mic = null; }
+  if (RT.ctx) { RT.ctx.close(); RT.ctx = null; }
+  if (RT.ws) { const w = RT.ws; RT.ws = null; w.close(); }
+  $("#rtStart").textContent = "Start conversation"; $("#rtStart").classList.remove("on");
+  $("#rtStatus").textContent = "Not connected";
+}
+
+function rtConnect() {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/v1/realtime");
+    ws.onopen = () => { ws.send(JSON.stringify({ type: "fieldforce.auth", token: "Bearer " + $("#role").value })); RT.ws = ws; resolve(ws); };
+    ws.onmessage = m => onRtEvent(JSON.parse(m.data));
+    ws.onclose = e => { if (e.code >= 4000) rtLine(`Disconnected: ${e.reason}`, "esc"); if (RT.ws === ws) rtStop(); };
+    ws.onerror = reject;
+    $("#rtStart").textContent = "End conversation"; $("#rtStart").classList.add("on");
+    $("#rtStatus").textContent = "Connecting…";
+  });
+}
+
+$("#rtStart").onclick = () => RT.ws ? rtStop() : rtConnect();
+$("#rtForm").onsubmit = async e => {
+  e.preventDefault(); const text = $("#rtText").value.trim(); if (!text) return; $("#rtText").value = "";
+  if (!RT.ws) await rtConnect();
+  stopPlayback(true); RT.dropping = false; rtLine(text, "user");
+  rtSend({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
+  rtSend({ type: "response.create" });
+};
+$("#rtText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#rtForm").requestSubmit(); } });
+
 setTab("web");
 </script>
 </body>

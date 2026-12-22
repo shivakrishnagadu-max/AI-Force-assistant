@@ -52,3 +52,27 @@ def check(answer: str, hits: list[Hit], min_overlap: float = 0.6) -> GroundingRe
         else:
             unsupported.append(s)
     return GroundingReport(ok / len(sents), len(sents), unsupported, sorted(bad), sorted(cited_all))
+
+
+def check_spoken(answer: str, hits: list[Hit], min_overlap: float = 0.6) -> GroundingReport:
+    """Grounding for speech, where the model doesn't say citation markers.
+
+    Each sentence is checked against all the sources the tool returned this
+    turn; numbers must still appear verbatim in at least one source.
+    """
+    sents = sentences(answer)
+    if not sents or not hits:
+        return GroundingReport(0.0, len(sents))
+    src = " ".join(h.chunk.text for h in hits)
+    src_l = src.lower()
+    src_tokens = set(tokens(src, keep_stop=True))
+    ok, unsupported = 0, []
+    for s in sents:
+        words = tokens(s)
+        overlap = (sum(w in src_tokens for w in words) / len(words)) if words else 1.0
+        nums = {n.rstrip(".").lower() for n in _NUMERIC.findall(s)}
+        if overlap >= min_overlap and all(n in src_l for n in nums):
+            ok += 1
+        else:
+            unsupported.append(s)
+    return GroundingReport(ok / len(sents), len(sents), unsupported, [], list(range(1, len(hits) + 1)))
